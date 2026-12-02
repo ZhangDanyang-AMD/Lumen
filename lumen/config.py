@@ -75,6 +75,8 @@ _ARG_MAP: dict[str, tuple[str, ...]] = {
     "hf_attn_patch": ("hf_attn_patch",),
     "lumen_linear": ("lumen_linear",),
     "sonic_moe": ("lumen_sonic_moe",),
+    "expert_recipe": ("lumen_expert_recipe",),
+    "attn_linear_recipe": ("lumen_attn_linear_recipe",),
     "fused_router": ("lumen_fused_router",),
     "fused_mlp": ("lumen_fused_mlp",),
     "fp8_activation_store": ("lumen_fp8_activation_store",),
@@ -92,6 +94,11 @@ _ARG_MAP: dict[str, tuple[str, ...]] = {
     "lora_dropout": ("lora_dropout",),
     "use_8bit_adam": ("use_8bit_adam",),
 }
+
+
+# Canonical recipe sets for CLI choices and LumenConfig validation.
+EXPERT_RECIPES = ("bf16", "w4a16", "a4w4", "a8w4", "a8w4f")
+ATTN_LINEAR_RECIPES = ("bf16", "a4w4")
 
 
 def check_linear_quant_exclusive(linear_fp8, linear_fp4) -> None:
@@ -169,6 +176,11 @@ class LumenConfig:
 
     # -- Tier 2: Megatron MoE integration --
     sonic_moe: bool = False
+    # SonicMoE expert GEMM recipe. ``bf16`` keeps the default BF16 path;
+    # ``w4a16`` / ``a4w4`` / ``a8w4`` / ``a8w4f`` select AITER MXFP4 recipes.
+    expert_recipe: str = "bf16"
+    # Attention QKV / output projection recipe (``bf16`` or ``a4w4``).
+    attn_linear_recipe: str = "bf16"
     fused_router: bool = False
 
     # -- Tier 3: Execution / fusion --
@@ -204,6 +216,24 @@ class LumenConfig:
 
     # -- Optimizer hint (not applied to model, read by trainer) --
     use_8bit_adam: bool = False
+
+    def __post_init__(self) -> None:
+        self.expert_recipe = str(self.expert_recipe).strip().lower()
+        if self.expert_recipe not in EXPERT_RECIPES:
+            raise ValueError(
+                f"expert_recipe={self.expert_recipe!r} is not one of {EXPERT_RECIPES}"
+            )
+        if self.expert_recipe != "bf16" and not self.sonic_moe:
+            raise ValueError(
+                f"expert_recipe={self.expert_recipe!r} requires sonic_moe=True "
+                "(or --lumen-sonic-moe)"
+            )
+        self.attn_linear_recipe = str(self.attn_linear_recipe).strip().lower()
+        if self.attn_linear_recipe not in ATTN_LINEAR_RECIPES:
+            raise ValueError(
+                f"attn_linear_recipe={self.attn_linear_recipe!r} is not one of "
+                f"{ATTN_LINEAR_RECIPES}"
+            )
 
     # -----------------------------------------------------------------------
     # Derived properties
@@ -329,7 +359,7 @@ class LumenConfig:
         if self.fused_router:
             self._patch_fused_router(model)
 
-        # 1e. MXFP4 attention projections (LUMEN_ATTN_LINEAR_RECIPE=a4w4)
+        # 1e. MXFP4 attention projections (attn_linear_recipe=a4w4)
         self._patch_attention_linears(model)
 
         # 2. Pre-quant module attributes
@@ -566,41 +596,46 @@ class LumenConfig:
 
     def _patch_sonic_moe(self, model) -> None:
         """Replace Megatron expert MLPs with the SonicMoE adapter."""
+        from lumen.modules.sonic_moe import replace_megatron_moe_experts
+
+        recipe = self.expert_recipe
+        if recipe not in EXPERT_RECIPES:
+            raise ValueError(
+                f"expert_recipe={recipe!r} is not one of {EXPERT_RECIPES}"
+            )
         if self.quant_config.is_quantized:
             raise ValueError(
                 "SonicMoE expert precision is selected independently; "
                 "global Lumen linear quantization must be disabled"
             )
 
-        from lumen.modules.sonic_moe import replace_megatron_moe_experts
-
-        count = replace_megatron_moe_experts(model)
+        count = replace_megatron_moe_experts(model, precision_recipe=recipe)
         if count == 0:
             raise ValueError(
                 "sonic_moe=True but no Megatron MoELayer modules were found"
             )
-        _rank0_print(f"> Replaced {count} Megatron MoE expert modules with SonicMoE")
+        _rank0_print(
+            f"> Replaced {count} Megatron MoE expert modules with SonicMoE "
+            f"(expert_recipe={recipe})"
+        )
 
     def _patch_attention_linears(self, model) -> None:
         """Run attention linear_qkv/linear_proj with the a4w4 recipe when requested."""
-        from lumen.modules.mxfp4_attention_linear import (
-            attention_linear_recipe,
-            install_mxfp4_attention_linears,
-        )
+        from lumen.modules.mxfp4_attention_linear import install_mxfp4_attention_linears
 
-        recipe = attention_linear_recipe()
+        recipe = self.attn_linear_recipe
         if recipe == "bf16":
             return
         if self.quant_config.is_quantized or self.lumen_linear:
             raise ValueError(
-                f"LUMEN_ATTN_LINEAR_RECIPE={recipe} patches Megatron local-spec "
+                f"attn_linear_recipe={recipe} patches Megatron local-spec "
                 "linears; global Lumen linear quantization and --lumen-linear "
                 "must be disabled"
             )
         count = install_mxfp4_attention_linears(model)
         if count == 0:
             raise ValueError(
-                f"LUMEN_ATTN_LINEAR_RECIPE={recipe} but no attention linears were found"
+                f"attn_linear_recipe={recipe} but no attention linears were found"
             )
         _rank0_print(
             f"> Routed {count} attention linears through MXFP4 ({recipe}, BF16 Wgrad)"
@@ -773,7 +808,9 @@ class LumenConfig:
         if self.lumen_linear:
             parts.append("lumen_linear")
         if self.sonic_moe:
-            parts.append("sonic_moe")
+            parts.append(f"sonic_moe(expert_recipe={self.expert_recipe})")
+        if self.attn_linear_recipe != "bf16":
+            parts.append(f"attn_linear_recipe={self.attn_linear_recipe}")
         if self.fused_router:
             parts.append("fused_router")
         if self.use_8bit_adam:
@@ -838,6 +875,18 @@ class LumenConfig:
         elif linear_fp8_enabled is False:
             kwargs["scaling"] = "none"
 
+        # CLI defaults are None so unset flags still honor the legacy env vars
+        # used by launch scripts; otherwise the field defaults (bf16) apply.
+        if "expert_recipe" not in kwargs:
+            env_recipe = os.environ.get("EXPERT_RECIPE")
+            if env_recipe is not None:
+                kwargs["expert_recipe"] = env_recipe
+        if "attn_linear_recipe" not in kwargs:
+            env_attn = os.environ.get("LUMEN_ATTN_LINEAR_RECIPE")
+            if env_attn is not None:
+                kwargs["attn_linear_recipe"] = env_attn
+
+        # Validation (recipe membership + sonic_moe coupling) lives in __post_init__.
         return cls(**kwargs)
 
     @classmethod
@@ -845,4 +894,4 @@ class LumenConfig:
         """Build from a plain dict (e.g. YAML / JSON config)."""
         known = {f.name for f in fields(cls)}
         filtered = {k: v for k, v in d.items() if k in known}
-        return cls(**filtered)
+        return cls(**filtered)  # __post_init__ validates recipes

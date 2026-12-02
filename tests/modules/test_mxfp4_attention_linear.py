@@ -99,20 +99,20 @@ def test_recipe_env_is_validated(monkeypatch):
         attn_linear.attention_linear_recipe()
 
 
-def test_config_rejects_global_linear_quantization(monkeypatch):
+def test_config_rejects_global_linear_quantization():
     from lumen.config import LumenConfig
 
-    monkeypatch.setenv("LUMEN_ATTN_LINEAR_RECIPE", "a4w4")
-    cfg = LumenConfig(lumen_linear=True)
+    cfg = LumenConfig(lumen_linear=True, attn_linear_recipe="a4w4")
     with pytest.raises(ValueError, match="must be disabled"):
         cfg._patch_attention_linears(nn.Module())
 
 
-def test_config_bf16_recipe_is_a_no_op(monkeypatch):
+def test_config_bf16_recipe_is_a_no_op():
     from lumen.config import LumenConfig
 
-    monkeypatch.delenv("LUMEN_ATTN_LINEAR_RECIPE", raising=False)
-    LumenConfig(lumen_linear=True)._patch_attention_linears(nn.Module())
+    LumenConfig(lumen_linear=True, attn_linear_recipe="bf16")._patch_attention_linears(
+        nn.Module()
+    )
 
 
 @_CUDA

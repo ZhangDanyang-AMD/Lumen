@@ -106,6 +106,32 @@ def add_common_megatron_args(parser):
         default=False,
         help="Replace Megatron MoE expert MLPs with AITER SonicMoE.",
     )
+    from lumen.config import ATTN_LINEAR_RECIPES, EXPERT_RECIPES
+
+    safe_add_argument(
+        lumen,
+        "--lumen-expert-recipe",
+        type=str,
+        default=None,
+        choices=list(EXPERT_RECIPES),
+        help=(
+            "SonicMoE expert GEMM recipe applied by LumenConfig when "
+            "--lumen-sonic-moe is set (default: bf16, or EXPERT_RECIPE if set). "
+            "a4w4 is the MXFP4 training recipe used with Qwen3-30B-A3B."
+        ),
+    )
+    safe_add_argument(
+        lumen,
+        "--lumen-attn-linear-recipe",
+        type=str,
+        default=None,
+        choices=list(ATTN_LINEAR_RECIPES),
+        help=(
+            "Attention QKV/output projection recipe applied by LumenConfig "
+            "(default: bf16, or LUMEN_ATTN_LINEAR_RECIPE if set). "
+            "a4w4 uses MXFP4 Fprop/Dgrad with BF16 Wgrad."
+        ),
+    )
     safe_add_argument(
         lumen,
         "--lumen-fused-router",

@@ -1057,7 +1057,67 @@ class TestAddCommonMegatronArgs:
 
         args = self._parse(["--lumen-sonic-moe"])
         assert args.lumen_sonic_moe is True
-        assert LumenConfig.from_args(args).sonic_moe is True
+        cfg = LumenConfig.from_args(args)
+        assert cfg.sonic_moe is True
+        assert cfg.expert_recipe == "bf16"
+
+    def test_lumen_expert_recipe_flag(self):
+        from lumen.config import LumenConfig
+
+        args = self._parse(["--lumen-sonic-moe", "--lumen-expert-recipe", "a4w4"])
+        assert args.lumen_expert_recipe == "a4w4"
+        cfg = LumenConfig.from_args(args)
+        assert cfg.sonic_moe is True
+        assert cfg.expert_recipe == "a4w4"
+
+    def test_lumen_expert_recipe_requires_sonic_moe(self):
+        from lumen.config import LumenConfig
+
+        args = self._parse(["--lumen-expert-recipe", "a4w4"])
+        with pytest.raises(ValueError, match="requires sonic_moe=True"):
+            LumenConfig.from_args(args)
+
+    def test_lumen_expert_recipe_env_fallback(self, monkeypatch):
+        from lumen.config import LumenConfig
+
+        monkeypatch.setenv("EXPERT_RECIPE", "a4w4")
+        args = self._parse(["--lumen-sonic-moe"])
+        assert args.lumen_expert_recipe is None
+        assert LumenConfig.from_args(args).expert_recipe == "a4w4"
+
+    def test_lumen_expert_recipe_cli_overrides_env(self, monkeypatch):
+        from lumen.config import LumenConfig
+
+        monkeypatch.setenv("EXPERT_RECIPE", "a4w4")
+        args = self._parse(["--lumen-sonic-moe", "--lumen-expert-recipe", "bf16"])
+        assert LumenConfig.from_args(args).expert_recipe == "bf16"
+
+    def test_lumen_expert_recipe_direct_and_from_dict(self):
+        from lumen.config import LumenConfig
+
+        with pytest.raises(ValueError, match="requires sonic_moe=True"):
+            LumenConfig(expert_recipe="a4w4")
+        with pytest.raises(ValueError, match="requires sonic_moe=True"):
+            LumenConfig.from_dict({"expert_recipe": "a4w4"})
+        with pytest.raises(ValueError, match="not one of"):
+            LumenConfig(sonic_moe=True, expert_recipe="fp8")
+        cfg = LumenConfig.from_dict({"sonic_moe": True, "expert_recipe": "a4w4"})
+        assert cfg.expert_recipe == "a4w4"
+
+    def test_lumen_attn_linear_recipe_flag(self):
+        from lumen.config import LumenConfig
+
+        args = self._parse(["--lumen-attn-linear-recipe", "a4w4"])
+        assert args.lumen_attn_linear_recipe == "a4w4"
+        assert LumenConfig.from_args(args).attn_linear_recipe == "a4w4"
+
+    def test_lumen_attn_linear_recipe_env_fallback(self, monkeypatch):
+        from lumen.config import LumenConfig
+
+        monkeypatch.setenv("LUMEN_ATTN_LINEAR_RECIPE", "a4w4")
+        args = self._parse()
+        assert args.lumen_attn_linear_recipe is None
+        assert LumenConfig.from_args(args).attn_linear_recipe == "a4w4"
 
     def test_lumen_fused_router_flag(self):
         from lumen.config import LumenConfig

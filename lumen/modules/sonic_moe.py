@@ -606,9 +606,24 @@ def _pack_before_count_sync(moe_layer: nn.Module) -> bool:
     return True
 
 
-def replace_megatron_moe_experts(model: nn.Module) -> int:
-    """Replace Megatron ``MoELayer.experts`` modules with SonicMoE adapters."""
+def replace_megatron_moe_experts(
+    model: nn.Module, *, precision_recipe: str = "bf16"
+) -> int:
+    """Replace Megatron ``MoELayer.experts`` with SonicMoE adapters.
+
+    ``precision_recipe`` is written onto every adapter, including ones that were
+    already installed (so a later ``LumenConfig.enable`` still wins). New
+    adapters also get placement / pack / count-log hooks; those installers are
+    not re-run for pre-existing adapters.
+    """
+    from lumen.config import EXPERT_RECIPES
+
+    if precision_recipe not in EXPERT_RECIPES:
+        raise ValueError(
+            f"precision_recipe={precision_recipe!r} is not one of {EXPERT_RECIPES}"
+        )
     replaced = 0
+    updated = 0
     presync_pack = os.environ.get("LUMEN_MORI_PRESYNC_PACK", "1") != "0"
     placement = None
     if os.environ.get("LUMEN_EXPERT_PLACEMENT"):
@@ -619,8 +634,12 @@ def replace_megatron_moe_experts(model: nn.Module) -> int:
         if type(module).__name__ != "MoELayer" or not hasattr(module, "experts"):
             continue
         if isinstance(module.experts, SonicMoEExperts):
+            module.experts.precision_recipe = precision_recipe
+            updated += 1
             continue
-        module.experts = SonicMoEExperts(module.experts)
+        experts = SonicMoEExperts(module.experts)
+        experts.precision_recipe = precision_recipe
+        module.experts = experts
         if placement is not None:
             install_expert_placement(module, placement)
         if presync_pack:
@@ -639,7 +658,7 @@ def replace_megatron_moe_experts(model: nn.Module) -> int:
         from lumen.modules.mori_sonic_handoff import install_mori_sonic_handoff
 
         install_mori_sonic_handoff()
-    return replaced
+    return replaced + updated
 
 
 __all__ = ["SonicMoEExperts", "replace_megatron_moe_experts"]

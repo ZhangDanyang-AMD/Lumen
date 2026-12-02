@@ -5,9 +5,10 @@
 Launched by ``run_pretrain_qwen3_30b_a3b_megatron.sh``. On top of the generic
 Lumen GPT builder this entry point:
 
-* sets every ``SonicMoEExperts.precision_recipe`` from ``EXPERT_RECIPE``
-  (``bf16`` | ``w4a16`` | ``a4w4`` | ``a8w4`` | ``a8w4f``; Lumen has no CLI
-  switch for the expert recipe);
+* relies on ``LumenConfig`` / ``--lumen-expert-recipe`` and
+  ``--lumen-attn-linear-recipe`` (with ``EXPERT_RECIPE`` /
+  ``LUMEN_ATTN_LINEAR_RECIPE`` as launch-script fallbacks) to set expert and
+  attention projection precision when the corresponding patches run;
 * installs the per-optimizer-step lifecycle of the SonicMoE MXFP4 packed-weight
   cache (``lumen.modules.mxfp4_pack_cache``); without it the cache stays off and
   the experts repack their weights on every call;
@@ -21,9 +22,6 @@ Lumen GPT builder this entry point:
 * runs MORI dispatch/combine on the current stream (``async_finish=False``,
   ``allocate_on_comm_stream=False``), the path the reference runs used; with
   Megatron's default communication-stream path the first step does not finish.
-
-MXFP4 attention projections are selected by ``LUMEN_ATTN_LINEAR_RECIPE`` inside
-Lumen's builder and need no code here.
 """
 
 import atexit
@@ -31,7 +29,7 @@ import functools
 import os
 
 from megatron.core.enums import ModelType
-from megatron.training import pretrain, print_rank_0
+from megatron.training import get_args, pretrain, print_rank_0
 
 from lumen.models.llama31.megatron import forward_step, train_valid_test_datasets_provider
 from lumen.models.megatron import (
@@ -43,15 +41,6 @@ from lumen.models.megatron import (
 )
 from lumen.models.megatron import lumen_gpt_builder as _lumen_gpt_builder
 from lumen.patches.runtime import megatron_rope
-
-EXPERT_RECIPES = ("bf16", "w4a16", "a4w4", "a8w4", "a8w4f")
-
-
-def _expert_recipe() -> str:
-    recipe = os.environ.get("EXPERT_RECIPE", "bf16").strip().lower()
-    if recipe not in EXPERT_RECIPES:
-        raise ValueError(f"EXPERT_RECIPE={recipe!r} is not one of {EXPERT_RECIPES}")
-    return recipe
 
 
 def qwen3_moe_gpt_builder(args, pre_process, post_process, vp_stage=None, config=None, pg_collection=None):
@@ -66,26 +55,27 @@ def qwen3_moe_gpt_builder(args, pre_process, post_process, vp_stage=None, config
     )
 
 
-def _apply_expert_recipe(model, recipe):
-    experts = [m for m in model.modules() if type(m).__name__ == "SonicMoEExperts"]
-    if recipe != "bf16" and not experts:
-        raise RuntimeError(f"EXPERT_RECIPE={recipe} needs SonicMoE experts (--lumen-sonic-moe)")
-    for module in experts:
-        module.precision_recipe = recipe
-    return len(experts)
-
-
 def _with_qwen3_moe_setup(provider):
-    recipe = _expert_recipe()
-
     @functools.wraps(provider)
     def model_provider(*args, **kwargs):
         model = provider(*args, **kwargs)
-        count = _apply_expert_recipe(model, recipe)
+        # Report the recipe already written onto the modules by LumenConfig.enable,
+        # not a second from_args() pass that could diverge if env changed.
+        expert_modules = [
+            m for m in model.modules() if type(m).__name__ == "SonicMoEExperts"
+        ]
+        expert_recipe = (
+            expert_modules[0].precision_recipe if expert_modules else "bf16"
+        )
+        args_ns = get_args()
+        attn_recipe = getattr(args_ns, "lumen_attn_linear_recipe", None) or os.environ.get(
+            "LUMEN_ATTN_LINEAR_RECIPE", "bf16"
+        )
         rope = megatron_rope.enable_on_config(model)
         print_rank_0(
-            f"> Qwen3-30B-A3B: expert_recipe={recipe} on {count} SonicMoE expert modules, "
-            f"attn_linear_recipe={os.environ.get('LUMEN_ATTN_LINEAR_RECIPE', 'bf16')}, "
+            f"> Qwen3-30B-A3B: expert_recipe={expert_recipe} on {len(expert_modules)} "
+            f"SonicMoE expert modules, "
+            f"attn_linear_recipe={attn_recipe}, "
             f"rope_impl={megatron_rope.report()['impl']} (apply_rope_fusion={rope})"
         )
         return model

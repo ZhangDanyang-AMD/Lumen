@@ -93,6 +93,8 @@ torchrun \
     --moe-mori-max-tokens-per-rank "$((SEQ_LEN * MBS))" \
     --moe-permute-fusion \
     --lumen-sonic-moe \
+    --lumen-expert-recipe "${EXPERT_RECIPE}" \
+    --lumen-attn-linear-recipe "${LUMEN_ATTN_LINEAR_RECIPE}" \
     --lumen-delay-wgrad \
     --lumen-fused-router \
     --enable-experimental \

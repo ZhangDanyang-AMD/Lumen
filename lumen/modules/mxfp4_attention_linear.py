@@ -32,14 +32,24 @@ import weakref
 import torch
 
 _RECIPE_ENV = "LUMEN_ATTN_LINEAR_RECIPE"
-_RECIPES = ("bf16", "a4w4")
 _LINEAR_NAMES = ("linear_qkv", "linear_proj")
 
 
-def attention_linear_recipe() -> str:
-    recipe = os.environ.get(_RECIPE_ENV, "bf16")
-    if recipe not in _RECIPES:
-        raise ValueError(f"{_RECIPE_ENV} must be one of {_RECIPES}, got {recipe!r}")
+def attention_linear_recipe(recipe: str | None = None) -> str:
+    """Resolve the attention-linear recipe.
+
+    Prefer an explicit *recipe* (e.g. from ``LumenConfig.attn_linear_recipe``);
+    otherwise read ``LUMEN_ATTN_LINEAR_RECIPE`` for legacy callers.
+    """
+    from lumen.config import ATTN_LINEAR_RECIPES
+
+    if recipe is None:
+        recipe = os.environ.get(_RECIPE_ENV, "bf16")
+    recipe = str(recipe).strip().lower()
+    if recipe not in ATTN_LINEAR_RECIPES:
+        raise ValueError(
+            f"attn linear recipe must be one of {ATTN_LINEAR_RECIPES}, got {recipe!r}"
+        )
     return recipe
 
 

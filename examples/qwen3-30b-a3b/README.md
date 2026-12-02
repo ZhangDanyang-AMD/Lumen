@@ -27,8 +27,8 @@ and the distributed optimizer.
 
 | Variable | MXFP4 (default) | BF16 reference | Meaning |
 | --- | --- | --- | --- |
-| `EXPERT_RECIPE` | `a4w4` | `bf16` | SonicMoE expert GEMMs (`w4a16`, `a8w4`, `a8w4f` also accepted) |
-| `LUMEN_ATTN_LINEAR_RECIPE` | `a4w4` | `bf16` | Attention QKV / output projections, BF16 Wgrad |
+| `EXPERT_RECIPE` / `--lumen-expert-recipe` | `a4w4` | `bf16` | SonicMoE expert GEMMs via `LumenConfig` (`w4a16`, `a8w4`, `a8w4f` also accepted); env is the fallback when the CLI flag is omitted |
+| `LUMEN_ATTN_LINEAR_RECIPE` / `--lumen-attn-linear-recipe` | `a4w4` | `bf16` | Attention QKV / output projections via `LumenConfig`, BF16 Wgrad; env is the fallback when the CLI flag is omitted |
 | `LUMEN_ROPE_IMPL` | `apex` | `aiter` | Fused RoPE kernel (`lumen.patches.runtime.megatron_rope`) |
 | `SONIC_MOE_MXFP4_WGRAD` | `0` | `0` | Expert Wgrad stays BF16 ... |
 | `SONIC_MOE_BF16_WGRAD_MAIN_GRAD` | `1` | `1` | ... and accumulates straight into `main_grad` |
@@ -44,11 +44,13 @@ and the distributed optimizer.
 Expert placement and expert-count logging (`LUMEN_EXPERT_PLACEMENT`,
 `LUMEN_LOG_EXPERT_COUNTS`) are off unless set explicitly.
 
-The entry point adds what Lumen and Megatron do not expose as switches: it sets
-`precision_recipe` on the 48 SonicMoE expert modules from `EXPERT_RECIPE`, installs the
-packed-weight cache lifecycle after the optimizer is built, turns `apply_rope_fusion` on,
-passes `gpu_per_node` to MORI's dispatch config, and runs MORI dispatch/combine on the
-current stream (with Megatron's default communication-stream path the first step does not
+Expert and attention-linear precision are selected by `--lumen-expert-recipe` and
+`--lumen-attn-linear-recipe` (the launch script passes `${EXPERT_RECIPE}` /
+`${LUMEN_ATTN_LINEAR_RECIPE}`; if a flag is omitted, `LumenConfig.from_args` still
+honors the matching env var). The entry point then installs the packed-weight cache
+lifecycle after the optimizer is built, turns `apply_rope_fusion` on, passes
+`gpu_per_node` to MORI's dispatch config, and runs MORI dispatch/combine on the current
+stream (with Megatron's default communication-stream path the first step does not
 complete).
 
 ## Software
