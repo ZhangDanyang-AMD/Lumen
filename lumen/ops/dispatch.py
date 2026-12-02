@@ -735,17 +735,39 @@ def _probe_aiter_pre_routed_mapped():
 
 
 @functools.lru_cache(maxsize=1)
-def _probe_aiter_mxfp4_linear():
-    """Resolve the dense MXFP4 x MXFP4 linear GEMM and its two-axis weight pack."""
-    try:
-        from aiter.ops.triton.gemm.basic.mxfp4_linear import (
-            mxfp4_linear_gemm,
-            pack_mxfp4_linear_weight,
-        )
+def _probe_aiter_gemm_afp4wfp4_linear():
+    """Dense MXFP4 linear via upstream ``gemm_afp4wfp4`` + ``dynamic_mxfp4_quant``.
 
-        return mxfp4_linear_gemm, pack_mxfp4_linear_weight
+    Returns ``(gemm, pack)`` where ``gemm(a_bf16, w_fp4, w_scales)`` quantizes the
+    BF16 activation and multiplies, and ``pack(weight)`` returns
+    ``((w_k, s_k), (w_n, s_n))`` for Fprop / Dgrad. No dedicated ``mxfp4_linear``
+    wrapper is required.
+    """
+    try:
+        import torch
+
+        from aiter.ops.triton.gemm.basic.gemm_afp4wfp4 import gemm_afp4wfp4
+        from aiter.ops.triton.quant.quant import dynamic_mxfp4_quant
     except (ImportError, OSError):
         return None
+
+    def pack_weight(weight):
+        if weight.ndim != 2:
+            raise ValueError("weight must be [N, K]")
+        return (
+            dynamic_mxfp4_quant(weight.contiguous()),
+            dynamic_mxfp4_quant(weight.t().contiguous()),
+        )
+
+    def gemm(a, w_fp4, w_scales):
+        q, s = dynamic_mxfp4_quant(a.contiguous())
+        return gemm_afp4wfp4(q, w_fp4, s, w_scales, torch.bfloat16)
+
+    return gemm, pack_weight
+
+
+# Back-compat alias for older call sites / tests.
+_probe_aiter_mxfp4_linear = _probe_aiter_gemm_afp4wfp4_linear
 
 
 @functools.lru_cache(maxsize=1)

@@ -6,8 +6,9 @@
 
 """MXFP4 attention projections for Megatron local-spec layers next to SonicMoE.
 
-``LUMEN_ATTN_LINEAR_RECIPE=a4w4`` runs ``self_attention.linear_qkv`` and
-``linear_proj`` with the expert a4w4 recipe: Fprop X(MXFP4) x W(MXFP4 along K),
+``attn_linear_recipe=a4w4`` runs ``self_attention.linear_qkv`` and
+``linear_proj`` with MXFP4 Fprop/Dgrad via AITER's existing dense
+``gemm_afp4wfp4`` + ``dynamic_mxfp4_quant``: Fprop X(MXFP4) x W(MXFP4 along K),
 Dgrad dY(MXFP4) x W(MXFP4 along N, an independent pack), BF16 Wgrad exactly as
 Megatron computes it. Every operand uses 1x32 E8M0 "even" scales with
 round-to-nearest-even; no stochastic rounding or Hadamard rotation.
@@ -54,12 +55,14 @@ def attention_linear_recipe(recipe: str | None = None) -> str:
 
 
 def _aiter_ops():
-    from lumen.ops.dispatch import _probe_aiter_mxfp4_linear
+    """``(gemm, pack)`` built on upstream ``gemm_afp4wfp4`` + ``dynamic_mxfp4_quant``."""
+    from lumen.ops.dispatch import _probe_aiter_gemm_afp4wfp4_linear
 
-    ops = _probe_aiter_mxfp4_linear()
+    ops = _probe_aiter_gemm_afp4wfp4_linear()
     if ops is None:
         raise RuntimeError(
-            f"{_RECIPE_ENV}=a4w4 requires aiter.ops.triton.gemm.basic.mxfp4_linear"
+            f"{_RECIPE_ENV}=a4w4 requires aiter.ops.triton.gemm.basic.gemm_afp4wfp4 "
+            "and aiter.ops.triton.quant.quant.dynamic_mxfp4_quant"
         )
     return ops
 
