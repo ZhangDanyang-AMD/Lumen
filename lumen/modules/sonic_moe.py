@@ -507,6 +507,23 @@ class SonicMoEExperts(nn.Module):
                     raise ValueError(
                         "Sonic Wgrad requires both main_grad buffers or neither"
                     )
+            dgrad_sr = None
+            if (
+                os.environ.get("LUMEN_MXFP4_DGRAD_SR", "0") != "0"
+                and torch.is_grad_enabled()
+            ):
+                from lumen.utils import mxfp4_dgrad_sr
+
+                dgrad_sr = mxfp4_dgrad_sr.stream()
+                if self.precision_recipe != "a4w4":
+                    raise ValueError(
+                        "LUMEN_MXFP4_DGRAD_SR=1 requires the a4w4 expert recipe"
+                    )
+                if handoff is not None:
+                    # The mapped path quantizes dH with the fused dual-layout kernel.
+                    raise ValueError(
+                        "LUMEN_MXFP4_DGRAD_SR=1 is not supported with the mapped MORI handoff"
+                    )
             common_kwargs = {
                 "wgrad_mode": "mxfp4" if native_wgrad else "bf16",
                 "main_grads": main_grads,
@@ -541,6 +558,7 @@ class SonicMoEExperts(nn.Module):
                     self.w2,
                     self._cached_packed_weights(),
                     **common_kwargs,
+                    **({"dgrad_sr": dgrad_sr} if dgrad_sr is not None else {}),
                 )
             return (
                 output,

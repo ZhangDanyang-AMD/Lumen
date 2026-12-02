@@ -42,7 +42,7 @@ def pack_pre_routed_weights(w1, w2):
     return operation(w1, w2)
 
 
-def _run(operation, name, x, scores, counts, w1, w2, packed=None):
+def _run(operation, name, x, scores, counts, w1, w2, packed=None, **kwargs):
     if operation is None:
         raise RuntimeError(f"{name} requires the AITER pre-routed MXFP4 API")
     # No BF16 fallback: failure must remain visible for this requested recipe.
@@ -55,7 +55,23 @@ def _run(operation, name, x, scores, counts, w1, w2, packed=None):
         w2,
         packed,
         op_name=name,
+        **kwargs,
     )
+
+
+def _dgrad_sr_kwargs(dgrad_sr):
+    """Forward ``dgrad_sr`` only when set, so the default call is unchanged."""
+    if dgrad_sr is None:
+        return {}
+    try:
+        from aiter.ops.triton.moe import sonic_mxfp4
+
+        version = getattr(sonic_mxfp4, "DGRAD_SR_API_VERSION", 0)
+    except (ImportError, OSError):
+        version = 0
+    if version != 1:
+        raise RuntimeError("MXFP4 dgrad SR requires AITER DGRAD_SR_API_VERSION=1")
+    return {"dgrad_sr": dgrad_sr}
 
 
 def pre_routed_w4a16(x, scores, counts, w1, w2, packed=None):
@@ -75,11 +91,14 @@ def pre_routed_a4w4(
     main_grads=None,
     wgrad_fallback="error",
     wgrad_backend="triton",
+    dgrad_sr=None,
 ):
     """A4W4 experts with opt-in native Wgrad and caller-owned FP32 main_grads.
 
     Missing native capability raises unless wgrad_fallback='bf16' is explicit.
     Backward failures are not retried after possible writes to main_grad.
+    ``dgrad_sr`` (a ``reserve(counters) -> (seed, offset)`` callable) makes the
+    dgrad operands dY and dH stochastically rounded; everything else stays RNE.
     """
     if wgrad_mode not in ("bf16", "mxfp4"):
         raise ValueError("wgrad_mode must be bf16 or mxfp4")
@@ -87,9 +106,10 @@ def pre_routed_a4w4(
         raise ValueError("wgrad_fallback must be error or bf16")
     if wgrad_backend not in ("triton", "gluon"):
         raise ValueError("wgrad_backend must be triton or gluon")
+    sr_kwargs = _dgrad_sr_kwargs(dgrad_sr)
     if wgrad_mode == "bf16" and main_grads is None:
         operation, name = _resolve("a4w4")
-        return _run(operation, name, x, scores, counts, w1, w2, packed)
+        return _run(operation, name, x, scores, counts, w1, w2, packed, **sr_kwargs)
     if wgrad_mode == "bf16":
         operation = _probe_aiter_pre_routed_a4w4_bf16_main_grad()
         if operation is None:
@@ -107,6 +127,7 @@ def pre_routed_a4w4(
             packed,
             main_grads=main_grads,
             op_name="moe_pre_routed_a4w4:bf16_wgrad_main_grad",
+            **sr_kwargs,
         )
     probe = (
         _probe_aiter_pre_routed_a4w4_wgrad_gluon
@@ -115,6 +136,8 @@ def pre_routed_a4w4(
     )
     operation = probe()
     if operation is None:
+        if sr_kwargs:
+            raise RuntimeError("MXFP4 dgrad SR has no explicit BF16 Wgrad fallback")
         if wgrad_fallback != "bf16":
             raise RuntimeError(
                 f"native MXFP4 Wgrad ({wgrad_backend}) requires AITER "
@@ -144,6 +167,7 @@ def pre_routed_a4w4(
         packed,
         main_grads=main_grads,
         op_name=label,
+        **sr_kwargs,
     )
 
 
@@ -170,6 +194,7 @@ def pre_routed_quantized(
     main_grads=None,
     wgrad_fallback="error",
     wgrad_backend="triton",
+    dgrad_sr=None,
 ):
     """Dispatch an explicit recipe; native MXFP4 Wgrad is supported only for a4w4."""
     if recipe == "a4w4":
@@ -184,9 +209,12 @@ def pre_routed_quantized(
             main_grads=main_grads,
             wgrad_fallback=wgrad_fallback,
             wgrad_backend=wgrad_backend,
+            dgrad_sr=dgrad_sr,
         )
     if wgrad_mode != "bf16" or main_grads is not None:
         raise ValueError("native MXFP4 Wgrad requires the a4w4 recipe")
+    if dgrad_sr is not None:
+        raise ValueError("MXFP4 dgrad SR requires the a4w4 recipe")
     operation, name = _resolve(recipe)
     return _run(operation, name, x, scores, counts, w1, w2, packed)
 
