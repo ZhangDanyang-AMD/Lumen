@@ -1,11 +1,123 @@
 # Kimi-K3 / K3.1 KDA via aiter
 
-`LUMEN_KDA_AITER=1` makes `LumenConfig.enable(model)` route every KDA attention
-module (HF `KimiDeltaAttention` layout) through `aiter.ops.kda_fused_layer.kda_layer_fwd`.
-`LUMEN_KDA_AITER_BACKEND=torch|fused` (default `fused`) picks the aiter layer backend;
-per-piece kernels follow aiter's `AITER_KDA_PIECES` / `set_kda_pieces`. Packed
-sequences pass `cu_seqlens` through the attention kwargs. Module parameters are
-handed to aiter as views, so no weight is copied.
+`LUMEN_KDA_AITER=1` makes `LumenConfig.enable(model)` patch every KDA attention module
+(HF `KimiDeltaAttention` layout). `LUMEN_KDA_AITER_BACKEND` picks the layer:
+
+* `recurrence` (default): the remote code's layer math (torch bf16 GEMMs, FLA Triton
+  `causal_conv1d` + SiLU and `rms_norm_gated`) with the recurrence from aiter
+  (`aiter.ops.kda.chunk_kda`, aiter#8755); `LUMEN_KDA_AITER_RECURRENCE` picks its kernels
+  (default `flydsl-bwd`: Triton forward, FlyDSL backward). This is the fastest block that keeps
+  FLA's accuracy, see [Default KDA block](#default-kda-block-mi350x).
+* `fused` / `torch`: `aiter.ops.kda_fused_layer.kda_layer_fwd` (aiter#8739); per-piece kernels
+  follow aiter's `AITER_KDA_PIECES` / `set_kda_pieces`. `fused` is also the default when
+  `LUMEN_KDA_AITER_GEMM_PRECISION` / `gemm_precision` asks for MXFP8.
+
+Packed sequences pass `cu_seqlens` through the attention kwargs. Module parameters are
+used as views, so no weight is copied.
+
+## Default KDA block (MI350X)
+
+Measured 2026-12-02 with `benchmarks/bench_kimi_kda_block.py` on one MI350X (gfx950): one Kimi-K3
+KDA block (hidden 7168, 96 heads x 128, conv 4, gate rank 128, `gate_lower_bound=-5`, bf16), x and
+all 14 weights get gradients. Software: torch 2.10.0, triton 3.6.0, flydsl 0.5.3, fla-core 0.5.2.
+aiter: integration of the PR heads #8739 `5f46038c`, #8740 `b06e5528`, #8744 `b221d11f`,
+#8741 `1dc49b6e`, #8726 `794546ae`, #8754 `82284166`, #8755 `0e919783`, #8757 `370263a4`.
+Lumen: this commit.
+
+### Sub-op choices
+
+| Sub-op | Choices measured | Default |
+| --- | --- | --- |
+| Projection GEMMs (q/k/v, f_a/f_b, beta, g, o) | torch bf16 (hipBLASLt); aiter fused layer's GEMMs with FlyDSL epilogues (#8739/#8754) | torch bf16 |
+| Short conv + SiLU, fwd / bwd | FLA Triton; aiter split-q/k/v conv, Triton or FlyDSL (#8726 bwd) | FLA Triton |
+| q/k L2 norm, decay gate | inside the recurrence kernel; aiter fused layer (FlyDSL l2norm) | in the kernel |
+| Recurrence fwd | FLA Triton; aiter Triton; aiter FlyDSL (#8744) | aiter Triton |
+| Recurrence bwd | FLA Triton; aiter Triton; aiter FlyDSL (#8740) | aiter FlyDSL |
+| Gated RMSNorm, fwd / bwd | FLA Triton; FLA fwd + FlyDSL bwd (#8741); torch | FLA Triton |
+| Layer structure | autograd over the ops above; aiter fused layer (`save_fwd` 0/1, `concat_proj`, `proj_epilogue`) | autograd |
+
+Only combinations whose output and every gradient keep FLA's error are eligible: relative L2 against
+an fp32 reference (`kda_layer_fwd(backend="torch")` in fp32), worst ratio over y, dx and the 14 weight
+grads vs all-Triton FLA. FLA's own `chunk_kda` backward fails Triton's AMD pipeliner on ROCm
+(`PassManager::run failed`); the benchmark runs its `chunk_kda_bwd_kernel_intra` at `num_stages=1`,
+which compiles and is the all-Triton baseline here.
+
+### Block fwd+bwd, default vs all-Triton FLA
+
+Eager, median of 3 rounds x 10 calls (us); graph = the whole fwd+bwd replayed as one CUDA graph
+(varlen cannot be captured).
+
+| Shape | FLA (all Triton) | Default | Default vs FLA | Default, graph | FLA, graph | Worst relL2 ratio vs FLA |
+| --- | --- | --- | --- | --- | --- | --- |
+| T1000 | 4656 | 4575 | -1.7% | 4595 | 4644 | 1.000 |
+| T2048 | 8474 | 8304 | -2.0% | 8336 | 8480 | 1.001 |
+| T8192 | 31260 | 30680 | -1.9% | 30762 | 31377 | 1.001 |
+| varlen 8x2048 | 61290 | 60692 | -1.0% | - | - | 1.000 |
+
+Kernel time at T8192 (default): GEMMs about 18 ms of 30 ms, recurrence 8.4 ms (fwd 2.6 + bwd 5.8),
+conv 2.3 ms, gated norm 0.4 ms. The recurrence is the only sub-op where an aiter kernel is both
+faster and as accurate as FLA.
+
+Rejected options (same runs):
+
+| Option | fwd+bwd vs default (T1000 / T2048 / T8192 / varlen) | Worst relL2 ratio vs FLA |
+| --- | --- | --- |
+| FlyDSL recurrence forward too (`LUMEN_KDA_AITER_RECURRENCE=flydsl`) | -4.7% / -4.9% / -4.9% / -4.9% | 1.06-1.11 |
+| FlyDSL gated RMSNorm backward (#8741) | +1.1% / +1.1% / +1.0% / +1.1% | 1.06 |
+| aiter split-q/k/v conv, Triton fwd+bwd (#8726 bwd path) | +8.0% / +0.9% / -2.8% / -2.8% (one run) | 1.13-1.22 (the kernels read the conv weight in bf16) |
+| aiter fused layer, best setting (`save_fwd=1`, all FlyDSL pieces) | +53% / +49% / +47% / +53% | 0.91-0.95 |
+
+The fused layer is more accurate (fp32 element-wise work) but 1.5x slower: it copies and
+concatenates the projection weights every call and runs the conv and the norms as fp32 torch ops.
+The FlyDSL forward is the largest remaining speedup; it is off by default only because it raises
+the block's error by 6-11%.
+
+### aiter PRs used by the default, and their share of the speedup
+
+Ablation on the default: each PR's part switched back to Triton / FLA, fwd+bwd change (eager, us,
+% of the default's time, and share of the default's total gain over FLA; positive = slower without it).
+
+| aiter PR | Role in the default | T1000 | T2048 | T8192 | varlen 8x2048 |
+| --- | --- | --- | --- | --- | --- |
+| [#8755](https://github.com/ROCm/aiter/pull/8755) recurrence API (`aiter.ops.kda.chunk_kda`, `KdaKernels`, Megatron adapter) | **required**; whole recurrence back to FLA `chunk_kda` | +81 (+1.8%, 100%) | +170 (+2.0%, 100%) | +580 (+1.9%, 100%) | +598 (+1.0%, 100%) |
+| [#8740](https://github.com/ROCm/aiter/pull/8740) FlyDSL chunk backward (also carries the Triton chunk backward `chunk_delta_attn_bwd`) | **required**; backward back to aiter Triton | +115 (+2.5%, 142%) | +197 (+2.4%, 116%) | +774 (+2.5%, 133%) | +2187 (+3.6%, 366%) |
+| [#8744](https://github.com/ROCm/aiter/pull/8744) FlyDSL chunk forward | **required** as an interface (`chunk_kimi_delta_attn(fwd_backend=)`, #8755 is stacked on it); its kernels do not run by default | functional dependency, no performance contribution of its own | | | |
+| [#8739](https://github.com/ROCm/aiter/pull/8739) fused layer | optional (`LUMEN_KDA_AITER_BACKEND=fused`, MXFP8) | not used | | | |
+| [#8741](https://github.com/ROCm/aiter/pull/8741) gated RMSNorm bwd | optional, rejected above | not used | | | |
+| [#8726](https://github.com/ROCm/aiter/pull/8726) conv1d bwd | optional (fused layer `conv_bwd` piece), rejected above | not used | | | |
+| [#8754](https://github.com/ROCm/aiter/pull/8754) GEMM epilogue tuning | optional (fused layer only) | not used | | | |
+| [#8757](https://github.com/ROCm/aiter/pull/8757) MXFP8 GEMMs | optional (fused layer with `gemm_precision="mxfp8"`) | not used | | | |
+
+Share of the total gain over FLA (FLA minus default: 81 / 170 / 580 / 598 us). The two parts add up
+to the total: the FlyDSL backward (#8740) gains 115 / 197 / 774 / 2187 us (142% / 116% / 133% / 366%
+of the total), while swapping FLA's Triton recurrence for aiter's Triton one (#8755 with the Triton
+kernels) loses 34 / 27 / 194 / 1589 us (-42% / -16% / -33% / -266%): aiter's Triton backward is
+slower than FLA's, most of all on varlen, and #8740 more than makes up for it.
+
+Fallback: `LUMEN_KDA_AITER_RECURRENCE=triton` (aiter Triton only), `LUMEN_KDA_AITER_BACKEND=fused`
+(aiter fused layer), or `LUMEN_KDA_AITER=0` (the module's own forward). The FlyDSL backward also
+falls back to Triton per call for shapes it does not cover.
+
+### Using it in a whole network
+
+1. Install aiter from a tree with #8755 (stacked on #8744, which is stacked on #8740), and
+   `pip install --no-deps fla-core==0.5.2 && pip install einops`.
+2. HF / remote-code models (`KimiDeltaAttention`): `export LUMEN_KDA_AITER=1` before
+   `LumenConfig.enable(model)`, or call `lumen.models.kimi.kda_aiter.patch_kda_layers(model)`.
+   Only `linear_attn_config.kda_layers` are patched; KV-cache decoding and padded masks keep the
+   module forward. Pack sequences and pass `cu_seqlens` in the attention kwargs.
+3. Megatron-Core: `LUMEN_KDA_MEGATRON_BACKEND=aiter` (or `install_kda_aiter_backend()`) and
+   `kda_backend: aiter`; it uses the same `LUMEN_KDA_AITER_RECURRENCE` default.
+4. Check: `python benchmarks/bench_kimi_kda_block.py --shapes t2048 --variants =fla,=lumen-default`
+   prints both rows; `--summarize` turns the JSONL into the tables above.
+
+| Variable | Default | Values |
+| --- | --- | --- |
+| `LUMEN_KDA_AITER` | `0` | `1`: patch KDA layers |
+| `LUMEN_KDA_AITER_BACKEND` | `recurrence` (`fused` under MXFP8) | `recurrence`, `fused`, `torch` |
+| `LUMEN_KDA_AITER_RECURRENCE` | `flydsl-bwd` | `flydsl-bwd`, `flydsl` (faster, +6-11% error), `auto`, `triton` |
+| `LUMEN_KDA_AITER_GEMM_PRECISION` | `bf16` | `mxfp8` (fused backend) |
+| `AITER_KDA_PIECES`, `AITER_KDA_FUSIONS` | aiter defaults | fused backend only |
 
 `A_log` is per head and padded (K3: `[128]` for 96 heads; aiter reads `[:H]`), and
 `gate_lower_bound` (K3: -5) is passed as `kda_layer_fwd(lower_bound=...)` for the safe gate
@@ -30,7 +142,7 @@ pip install --no-deps "fla-core==0.5.2" && pip install einops
 | What | aiter PR / branch |
 | --- | --- |
 | `kda_layer_fwd` / `kda_layer_bwd`, `KDALayerWeights`, `set_kda_pieces`, `cu_seqlens` | ROCm/aiter#8739, `cursor/kda-fused-layer-bwd-8350` at `bbed79a` or later (needs `lower_bound`, padded `A_log`) |
-| Fused pieces it composes (optional; torch fallback otherwise) | #8744 chunk fwd, #8740/#6498 chunk bwd, #8726 conv1d bwd, #8741 gated RMSNorm bwd |
+| Fused pieces it composes (optional; torch fallback otherwise) | [#8744](https://github.com/ROCm/aiter/pull/8744) chunk fwd, #8740/#6498 chunk bwd, #8726 conv1d bwd, #8741 gated RMSNorm bwd |
 
 The Tiny-L13 mapping in `tiny_l13.py` is ported from the closed ROCm/aiter#8749
 (`cursor/kda-tiny-l13-4bc0`).
@@ -294,9 +406,9 @@ pip install --no-deps "fla-core==0.5.2" && pip install einops
 
 | Feature | aiter PR / branch | Base |
 | --- | --- | --- |
-| `kda_layer_fwd`, safe gate, padded A_log, Megatron rounding (`AITER_KDA_PRECISION=megatron`) | #8739 `cursor/kda-fused-layer-bwd-8350` at `95a82cd` or later | main |
-| `gemm_precision="mxfp8"` (TE MXFP8BlockScaling, `convert_to_mxfp8(scale_mode="te")`) | #8757 `cursor/kda-mxfp8-gemm-precision-9e7f` | #8739 `95a82cd` |
-| Recurrence API `aiter.ops.kda`, chunkwise CP, `patch_megatron_kda_backend` | #8755 `cursor/kimi-k3-kda-recurrence-cp-backend-5470` | #8744 |
+| `kda_layer_fwd`, safe gate, padded A_log, Megatron rounding (`AITER_KDA_PRECISION=megatron`) | [#8739](https://github.com/ROCm/aiter/pull/8739) `cursor/kda-fused-layer-bwd-8350` at `95a82cd` or later | main |
+| `gemm_precision="mxfp8"` (TE MXFP8BlockScaling, `convert_to_mxfp8(scale_mode="te")`) | [#8757](https://github.com/ROCm/aiter/pull/8757) `cursor/kda-mxfp8-gemm-precision-9e7f` | [#8739](https://github.com/ROCm/aiter/pull/8739) `95a82cd` |
+| Recurrence API `aiter.ops.kda`, chunkwise CP, `patch_megatron_kda_backend` | [#8755](https://github.com/ROCm/aiter/pull/8755) `cursor/kimi-k3-kda-recurrence-cp-backend-5470` | [#8744](https://github.com/ROCm/aiter/pull/8744) |
 
 The Megatron-reference comparisons default to `gemm_precision="mxfp8"` together with
 `AITER_KDA_PRECISION=megatron`. They need #8757, which contains #8739, and they skip when the

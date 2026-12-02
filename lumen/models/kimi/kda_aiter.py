@@ -4,20 +4,27 @@
 # See LICENSE for license information.
 ###############################################################################
 
-"""Route Kimi Delta Attention (KDA) layers through ``aiter.ops.kda_fused_layer``.
+"""Route Kimi Delta Attention (KDA) layers through aiter kernels.
 
 ``patch_kda_layers(model)`` swaps the forward of every KDA attention module
 (``KimiDeltaAttention`` in the ``Qinghao/Kimi-K3-Tiny-L13`` remote code
 ``modeling_kimi_linear.py``: ``forward(hidden_states, attention_mask=None,
 cache_params=None, **kwargs) -> o``; parameter names ``q_proj``, ``q_conv1d``, ``f_a_proj``,
 ``f_b_proj``, ``A_log``, ``dt_bias``, ``b_proj``, ``g_proj``, ``o_norm``,
-``o_proj``) for ``kda_layer_fwd``, whose autograd covers the whole layer
-backward. The module parameters are passed as views, so gradients land on the
+``o_proj``). The module parameters are passed as views, so gradients land on the
 original parameters and no weight is copied.
 
 Enable with ``LUMEN_KDA_AITER=1`` (or ``patch_kda_layers(model)`` directly).
-``LUMEN_KDA_AITER_BACKEND`` picks the aiter layer backend (``torch`` or
-``fused``, default ``fused``); ``LUMEN_KDA_AITER_GEMM_PRECISION=mxfp8`` passes
+``LUMEN_KDA_AITER_BACKEND`` picks the layer:
+
+* ``recurrence`` (default): the remote code's layer math with torch bf16 GEMMs, FLA's Triton
+  ``causal_conv1d`` and ``rms_norm_gated``, and the recurrence from aiter
+  (``aiter.ops.kda.chunk_kda``, aiter#8755) chosen by ``LUMEN_KDA_AITER_RECURRENCE``
+  (see ``kda_recurrence_backend``). Needs ``fla-core``; autograd covers the backward.
+* ``fused`` / ``torch``: ``aiter.ops.kda_fused_layer.kda_layer_fwd`` (aiter#8739), whose
+  autograd covers the whole layer backward.
+
+``LUMEN_KDA_AITER_GEMM_PRECISION=mxfp8`` (fused backend) passes
 ``gemm_precision="mxfp8"`` (needs the MXFP8 aiter PR stacked on #8739);
 ``LUMEN_KDA_AITER_PRECISION=megatron`` (or ``kda_precision=``) selects aiter's Megatron
 rounding mode (#8739 95a82cd); per-piece kernels inside the fused backend are
@@ -37,6 +44,7 @@ import os
 import types
 
 import torch
+import torch.nn.functional as F
 
 from lumen.ops.dispatch import _probe_aiter_kda_fused_layer
 
@@ -46,6 +54,33 @@ KDA_AITER_ENV = "LUMEN_KDA_AITER"
 KDA_AITER_BACKEND_ENV = "LUMEN_KDA_AITER_BACKEND"
 KDA_AITER_GEMM_PRECISION_ENV = "LUMEN_KDA_AITER_GEMM_PRECISION"
 KDA_AITER_PRECISION_ENV = "LUMEN_KDA_AITER_PRECISION"
+KDA_AITER_RECURRENCE_ENV = "LUMEN_KDA_AITER_RECURRENCE"
+
+# Fastest KDA block on MI350X whose output and gradients stay as accurate as all-Triton FLA
+# (benchmarks/bench_kimi_kda_block.py): the FLA layer with aiter's recurrence.
+DEFAULT_KDA_BACKEND = "recurrence"
+KDA_BACKENDS = ("recurrence", "fused", "torch")
+DEFAULT_KDA_RECURRENCE = "flydsl-bwd"
+KDA_RECURRENCES = ("triton", "flydsl", "auto", "flydsl-bwd")
+
+
+def kda_recurrence_backend(name=None):
+    """aiter ``chunk_kda`` backend for ``name`` (default ``$LUMEN_KDA_AITER_RECURRENCE``, else
+    ``flydsl-bwd``).
+
+    ``triton``: aiter's Triton forward and backward. ``flydsl``: FlyDSL forward (aiter#8744) and
+    backward (aiter#8740). ``auto``: FlyDSL forward where it is supported, FlyDSL backward.
+    ``flydsl-bwd``: Triton forward, FlyDSL backward. The FlyDSL backward falls back to Triton per
+    call where it does not apply.
+    """
+    name = name or os.environ.get(KDA_AITER_RECURRENCE_ENV) or DEFAULT_KDA_RECURRENCE
+    if name not in KDA_RECURRENCES:
+        raise ValueError(f"{KDA_AITER_RECURRENCE_ENV}={name!r}, expected one of {KDA_RECURRENCES}")
+    if name != "flydsl-bwd":
+        return name
+    from aiter.ops.kda.recurrence import KdaKernels, get_kda_kernels
+
+    return KdaKernels(name, get_kda_kernels("triton").fwd, get_kda_kernels("flydsl").bwd)
 
 
 def set_aiter_kda_precision(mode):
@@ -107,13 +142,17 @@ def kda_layer_weights(mod: torch.nn.Module):
     """``KDALayerWeights`` of views onto ``mod``'s parameters (no copies)."""
     from aiter.ops.kda_fused_layer import KDALayerWeights
 
+    return KDALayerWeights(**_weight_views(mod))
+
+
+def _weight_views(mod):
     H = _num_heads(mod)
     hk = mod.q_proj.weight.shape[0]
     hv = mod.v_proj.weight.shape[0]
     a_log = mod.A_log.view(-1)
     if a_log.numel() < H:
         raise ValueError(f"A_log has {a_log.numel()} values, expected at least one per head ({H})")
-    return KDALayerWeights(
+    return dict(
         w_q=mod.q_proj.weight,
         w_k=mod.k_proj.weight,
         w_v=mod.v_proj.weight,
@@ -129,6 +168,44 @@ def kda_layer_weights(mod: torch.nn.Module):
         norm_w=mod.o_norm.weight,
         w_o=mod.o_proj.weight,
     )
+
+
+def kda_recurrence_layer_fwd(x, w, num_heads, eps, lower_bound=None, cu_seqlens=None, recurrence=None):
+    """One KDA layer as the remote code computes it, with aiter's recurrence. Differentiable.
+
+    ``w`` maps the ``KDALayerWeights`` field names to tensors. Projections are torch GEMMs in
+    the weights' dtype; q/k/v go through FLA's Triton ``causal_conv1d`` + SiLU, the output gate
+    through FLA's Triton ``rms_norm_gated`` (sigmoid); ``aiter.ops.kda.chunk_kda`` runs the
+    recurrence with the q/k L2 norm and the decay gate in the kernel, chunk 64.
+    ``recurrence`` is a ``kda_recurrence_backend`` name or an aiter ``KdaKernels``.
+    """
+    from aiter.ops.kda import chunk_kda
+    from fla.modules.conv import causal_conv1d
+    from fla.modules.fused_norm_gate import rms_norm_gated
+
+    B, T, _ = x.shape
+    H = num_heads
+    if recurrence is None or isinstance(recurrence, str):
+        recurrence = kda_recurrence_backend(recurrence)
+    cu_long = None if cu_seqlens is None else cu_seqlens.long()
+
+    def conv_silu(a, weight):
+        out = causal_conv1d(a, weight, activation="silu", cu_seqlens=cu_long)
+        return out[0] if isinstance(out, tuple) else out
+
+    q = conv_silu(F.linear(x, w["w_q"]), w["conv_q"]).view(B, T, H, -1)
+    k = conv_silu(F.linear(x, w["w_k"]), w["conv_k"]).view(B, T, H, -1)
+    v = conv_silu(F.linear(x, w["w_v"]), w["conv_v"]).view(B, T, H, -1)
+    g = F.linear(F.linear(x, w["f_a"]), w["f_b"]).view(B, T, H, -1)
+    beta = F.linear(x, w["w_beta"]).float().sigmoid()
+    o, _ = chunk_kda(
+        q=q, k=k, v=v, g=g, beta=beta, A_log=w["A_log"][:H], dt_bias=w["dt_bias"],
+        use_qk_l2norm_in_kernel=True, use_gate_in_kernel=True, safe_gate=lower_bound is not None,
+        lower_bound=lower_bound, cu_seqlens=cu_seqlens, chunk_size=64, backend=recurrence,
+    )  # fmt: skip
+    gp = F.linear(x, w["g_proj"]).view(B, T, H, -1)
+    o = rms_norm_gated(o, gp, w["norm_w"], None, activation="sigmoid", eps=eps)
+    return F.linear(o.reshape(B, T, -1), w["w_o"])
 
 
 def _unsupported_reason(mod, attention_mask, cache_params, kwargs):
@@ -149,7 +226,33 @@ def aiter_supports_gemm_precision():
     return "gemm_precision" in inspect.signature(kda_layer_fwd).parameters
 
 
-def _make_forward(mod, backend, chunk_size, gemm_precision="bf16"):
+def _make_recurrence_forward(mod, recurrence):
+    orig = getattr(mod, _ORIG_FORWARD)
+    kernels = kda_recurrence_backend(recurrence)
+    warned = set()
+
+    def forward(self, hidden_states, attention_mask=None, cache_params=None, **kwargs):
+        reason = _unsupported_reason(self, attention_mask, cache_params, kwargs)
+        if reason is None and not hidden_states.is_cuda:
+            reason = "input not on the GPU"
+        if reason is not None:
+            if reason not in warned:
+                warned.add(reason)
+                logger.warning("KDA aiter path: %s, falling back to the module forward", reason)
+            return orig(hidden_states, attention_mask=attention_mask, cache_params=cache_params, **kwargs)
+        return kda_recurrence_layer_fwd(hidden_states, _weight_views(self), _num_heads(self), _eps(self),
+                                        _gate_lower_bound(self), kwargs.get("cu_seqlens"), kernels)  # fmt: skip
+
+    return types.MethodType(forward, mod)
+
+
+def _make_forward(mod, backend, chunk_size, gemm_precision="bf16", recurrence=None):
+    if backend == "recurrence":
+        if gemm_precision != "bf16":
+            raise ValueError(f"gemm_precision={gemm_precision!r} needs LUMEN_KDA_AITER_BACKEND=fused")
+        if chunk_size != 64:
+            raise ValueError(f"the recurrence backend runs chunk 64, got chunk_size={chunk_size}")
+        return _make_recurrence_forward(mod, recurrence)
     from aiter.ops.kda_fused_layer import kda_layer_fwd
 
     orig = getattr(mod, _ORIG_FORWARD)
@@ -215,18 +318,35 @@ def patch_kda_layers(
     chunk_size: int = 64,
     gemm_precision: str | None = None,
     kda_precision: str | None = None,
+    recurrence: str | None = None,
 ) -> int:
     """Replace every KDA layer forward in ``model`` with aiter's; returns the count patched.
 
+    ``backend``: ``recurrence`` (default, ``$LUMEN_KDA_AITER_BACKEND``), ``fused`` or ``torch``;
+    ``recurrence``: the ``recurrence`` backend's aiter kernels (``kda_recurrence_backend``).
     When the model config lists ``kda_layers``, only modules whose ``layer_idx`` is in it are patched.
     """
-    if not _probe_aiter_kda_fused_layer():
+    gemm_precision = gemm_precision or os.environ.get(KDA_AITER_GEMM_PRECISION_ENV, "bf16")
+    # MXFP8 projections exist only in the fused layer, so it is the default there
+    default = DEFAULT_KDA_BACKEND if gemm_precision == "bf16" else "fused"
+    backend = backend or os.environ.get(KDA_AITER_BACKEND_ENV) or default
+    if backend not in KDA_BACKENDS:
+        raise ValueError(f"{KDA_AITER_BACKEND_ENV}={backend!r}, expected one of {KDA_BACKENDS}")
+    if backend == "recurrence":
+        try:
+            import aiter.ops.kda  # noqa: F401
+            import fla.modules.conv  # noqa: F401
+            import fla.modules.fused_norm_gate  # noqa: F401
+        except ImportError as e:
+            raise ImportError(
+                "the recurrence KDA backend needs aiter.ops.kda (ROCm/aiter#8755) and fla-core "
+                f"(pip install --no-deps fla-core==0.5.2): {e}"
+            ) from e
+    elif not _probe_aiter_kda_fused_layer():
         raise ImportError(
             "aiter.ops.kda_fused_layer is not available; install aiter with ROCm/aiter#8739 "
             "(branch cursor/kda-fused-layer-bwd-8350)"
         )
-    backend = backend or os.environ.get(KDA_AITER_BACKEND_ENV, "fused")
-    gemm_precision = gemm_precision or os.environ.get(KDA_AITER_GEMM_PRECISION_ENV, "bf16")
     kda_precision = kda_precision or os.environ.get(KDA_AITER_PRECISION_ENV)
     if kda_precision is not None:
         set_aiter_kda_precision(kda_precision)
@@ -240,10 +360,14 @@ def patch_kda_layers(
                            name, getattr(mod, "layer_idx", None))  # fmt: skip
             continue
         setattr(mod, _ORIG_FORWARD, mod.forward)
-        mod.forward = _make_forward(mod, backend, chunk_size, gemm_precision)
+        mod.forward = _make_forward(mod, backend, chunk_size, gemm_precision, recurrence)
         n += 1
         logger.debug("KDA aiter path: patched %s (backend=%s)", name, backend)
-    logger.info("KDA aiter path: patched %d KDA layer(s), backend=%s", n, backend)
+    if backend == "recurrence":
+        rec = recurrence or os.environ.get(KDA_AITER_RECURRENCE_ENV) or DEFAULT_KDA_RECURRENCE
+        logger.info("KDA aiter path: patched %d KDA layer(s), backend=recurrence (%s)", n, rec)
+    else:
+        logger.info("KDA aiter path: patched %d KDA layer(s), backend=%s", n, backend)
     return n
 
 

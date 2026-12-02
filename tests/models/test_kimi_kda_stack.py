@@ -27,6 +27,7 @@ import torch
 
 from lumen.models.kimi import kda_reference, kda_stack, tiny_l13
 from lumen.models.kimi.kda_aiter import (
+    KDA_AITER_BACKEND_ENV,
     KDA_AITER_ENV,
     invalidate_aiter_kda_weight_caches,
     maybe_patch_kda_layers,
@@ -48,6 +49,10 @@ def _skip_unless_precision(precision):
     if precision != "bf16" and not aiter_supports_gemm_precision():
         pytest.skip(f"aiter kda_layer_fwd has no gemm_precision={precision} (MXFP8 PR stacked on #8739)")
 STEPS = int(os.environ.get("LUMEN_KIMI_KDA_STACK_STEPS", str(kda_stack.MEGATRON_PARITY_STEPS)))
+# The eager side is aiter's torch layer, so the per-step 1e-3 same-recipe criterion holds for the fused
+# layer; the recurrence backend (FLA layer math) is a different recipe, graded against FLA in
+# benchmarks/bench_kimi_kda_block.py and test_kimi_kda_aiter.py.
+STACK_BACKEND = os.environ.get("LUMEN_KIMI_KDA_STACK_BACKEND", "fused")
 
 
 def _gfx950():
@@ -56,6 +61,7 @@ def _gfx950():
 
 def _step(model, ids, aiter_kda, gemm_precision="bf16", kda_precision=None):
     os.environ[KDA_AITER_ENV] = "1" if aiter_kda else "0"
+    os.environ[KDA_AITER_BACKEND_ENV] = STACK_BACKEND
     unpatch_kda_layers(model)
     invalidate_aiter_kda_weight_caches()  # params change in place between calls
     patched = maybe_patch_kda_layers(model, gemm_precision=gemm_precision, kda_precision=kda_precision)

@@ -154,16 +154,19 @@ def install_kda_aiter_backend(name=None, recurrence=None, force_cp_context=None,
     """Register aiter as Megatron ``kda_backend=name`` and patch the FLA pieces chunkwise CP needs.
 
     Call before the Megatron model is built. ``name`` defaults to ``$LUMEN_KDA_MEGATRON_BACKEND``
-    (``aiter``); ``recurrence`` to ``$LUMEN_KDA_AITER_RECURRENCE`` (``triton``; or ``flydsl`` /
-    ``auto``). Returns the FLA ROCm check results (empty when skipped).
+    (``aiter``); ``recurrence`` to ``$LUMEN_KDA_AITER_RECURRENCE`` (``flydsl-bwd``: Triton forward,
+    FlyDSL backward; or ``triton`` / ``flydsl`` / ``auto``, see ``kda_aiter.kda_recurrence_backend``).
+    Returns the FLA ROCm check results (empty when skipped).
     """
+    from lumen.models.kimi.kda_aiter import DEFAULT_KDA_RECURRENCE, kda_recurrence_backend
+
     name = name or os.environ.get(MEGATRON_KDA_BACKEND_ENV) or "aiter"
-    recurrence = recurrence or os.environ.get(AITER_RECURRENCE_ENV, "triton")
+    recurrence = recurrence or os.environ.get(AITER_RECURRENCE_ENV) or DEFAULT_KDA_RECURRENCE
     try:
         from aiter.ops.kda import patch_megatron_kda_backend
     except ImportError as e:
         raise ImportError("kda_backend=aiter needs aiter.ops.kda (ROCm/aiter#8755)") from e
-    patch_megatron_kda_backend(name, backend=recurrence)
+    patch_megatron_kda_backend(name, backend=kda_recurrence_backend(recurrence))
     if force_cp_context is None:
         force_cp_context = os.environ.get(AITER_CP_CONTEXT_ENV, "0") == "1"
     substitute_build_cp_context(force=force_cp_context)

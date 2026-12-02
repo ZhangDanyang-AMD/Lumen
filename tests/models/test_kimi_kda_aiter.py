@@ -110,12 +110,44 @@ def _gfx950():
     return torch.cuda.is_available() and "gfx950" in torch.cuda.get_device_properties(0).gcnArchName
 
 
+_RECURRENCE_BACKEND = kda_reference.fla_available() and kda_reference.aiter_recurrence_available()
+
+
+@pytest.mark.skipif(not kda_reference.aiter_recurrence_available(), reason="aiter.ops.kda (aiter#8755) missing")
+def test_default_backend_and_recurrence(monkeypatch):
+    from lumen.models.kimi import kda_aiter
+
+    monkeypatch.delenv(kda_aiter.KDA_AITER_RECURRENCE_ENV, raising=False)
+    assert kda_aiter.DEFAULT_KDA_BACKEND == "recurrence"
+    assert kda_aiter.kda_recurrence_backend().name == "flydsl-bwd"
+    assert kda_aiter.kda_recurrence_backend("triton") == "triton"
+    monkeypatch.setenv(kda_aiter.KDA_AITER_RECURRENCE_ENV, "flydsl")
+    assert kda_aiter.kda_recurrence_backend() == "flydsl"
+    with pytest.raises(ValueError, match="expected one of"):
+        kda_aiter.kda_recurrence_backend("cudnn")
+
+
+@pytest.mark.skipif(not _RECURRENCE_BACKEND, reason="the recurrence backend needs fla-core and aiter#8755")
+def test_recurrence_backend_keeps_module_forward_off_gpu(monkeypatch):
+    monkeypatch.delenv("LUMEN_KDA_AITER_BACKEND", raising=False)
+    cfg = _small_cfg()
+    ts = tiny_l13.random_tensors(cfg, torch.float32)
+    ref, m = (KimiDeltaAttention(cfg).load_fields(ts) for _ in range(2))
+    assert patch_kda_layers(m) == 1
+    x = torch.randn(1, 20, cfg["hidden"])
+    torch.testing.assert_close(m(x), ref(x))
+    assert unpatch_kda_layers(m) == 1
+
+
 @pytest.mark.skipif(not _gfx950(), reason="Tiny-L13 KDA parity targets one gfx950 GPU")
+@pytest.mark.parametrize("backend", ["recurrence", "fused"])
 @pytest.mark.parametrize("seqlen", [100, 256])
 @pytest.mark.parametrize("layer", tiny_l13.KDA_LAYERS)
-def test_tiny_l13_kda_parity_bf16(layer, seqlen):
-    """BF16 fwd+bwd of the patched module (aiter fused) and the eager module (torch), both graded
-    against an fp32 eager run of the same bf16-rounded weights and inputs."""
+def test_tiny_l13_kda_parity_bf16(layer, seqlen, backend):
+    """BF16 fwd+bwd of the patched module (aiter ``backend``) and the eager module (torch), both
+    graded against an fp32 eager run of the same bf16-rounded weights and inputs."""
+    if backend == "recurrence" and not _RECURRENCE_BACKEND:
+        pytest.skip("the recurrence backend needs fla-core and aiter#8755")
     cfg = tiny_l13.load_config()
     ts = tiny_l13.load_kda_tensors(layer, cfg=cfg)
     lb = cfg["gate_lower_bound"]
@@ -123,7 +155,7 @@ def test_tiny_l13_kda_parity_bf16(layer, seqlen):
     ref = _to_train_dtype(KimiDeltaAttention(cfg, 0, lb).load_fields(ts), "cuda", torch.bfloat16)
     test = _to_train_dtype(KimiDeltaAttention(cfg, 0, lb).load_fields(ts), "cuda", torch.bfloat16)
     ref32 = KimiDeltaAttention(cfg, 0, lb).load_fields({n: t.to(torch.bfloat16).float() for n, t in ts.items()}).cuda()
-    assert patch_kda_layers(test, backend="fused") == 1
+    assert patch_kda_layers(test, backend=backend) == 1
 
     g = torch.Generator(device="cuda").manual_seed(layer)
     x = torch.randn(1, seqlen, cfg["hidden"], generator=g, device="cuda").to(torch.bfloat16)
@@ -143,7 +175,8 @@ def test_tiny_l13_kda_parity_bf16(layer, seqlen):
 
     r32, e16, a16 = ({n: t.detach().float().cpu() for n, t in zip(names, ts)} for ts in outs)
     rows, problems = grad_parity_vs_fp32(r32, e16, a16, cfg["heads"])
-    print(f"layer {layer} T={seqlen} gemm={kfl.LAST_PIECES.get('gemm')} worst vs fp32 (eager_bf16, aiter_bf16, limit):",
+    gemm = kfl.LAST_PIECES.get("gemm") if backend == "fused" else "torch bf16"
+    print(f"layer {layer} T={seqlen} backend={backend} gemm={gemm} worst vs fp32 (eager_bf16, aiter_bf16, limit):",
           list(rows.items())[:5])  # fmt: skip
     assert not problems, f"layer {layer}: {problems}"
 
