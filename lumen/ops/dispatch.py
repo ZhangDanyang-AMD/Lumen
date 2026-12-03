@@ -14,6 +14,7 @@ first successful result, logging fallbacks as warnings.
 """
 
 import functools
+import importlib
 import logging
 import os
 from collections.abc import Callable
@@ -624,26 +625,20 @@ def build_fallback_chain(
     return chain
 
 
-@functools.lru_cache(maxsize=1)
-def _probe_aiter_pre_routed_w4a16():
-    """Resolve the explicit quantized expert API without importing kernels."""
-    try:
-        from aiter.ops.triton.moe.sonic_mxfp4 import moe_pre_routed_w4a16
+def _cached_aiter_attr(module, name):
+    @functools.lru_cache(maxsize=1)
+    def probe():
+        try:
+            return getattr(importlib.import_module(module), name)
+        except (ImportError, OSError, AttributeError):
+            return None
 
-        return moe_pre_routed_w4a16
-    except (ImportError, OSError):
-        return None
+    return probe
 
 
-@functools.lru_cache(maxsize=1)
-def _probe_aiter_pre_routed_a4w4():
-    """Resolve the explicit activation-and-weight MXFP4 expert API."""
-    try:
-        from aiter.ops.triton.moe.sonic_mxfp4 import moe_pre_routed_a4w4
-
-        return moe_pre_routed_a4w4
-    except (ImportError, OSError):
-        return None
+_SONIC_MXFP4 = "aiter.ops.triton.moe.sonic_mxfp4"
+_probe_aiter_pre_routed_w4a16 = _cached_aiter_attr(_SONIC_MXFP4, "moe_pre_routed_w4a16")
+_probe_aiter_pre_routed_a4w4 = _cached_aiter_attr(_SONIC_MXFP4, "moe_pre_routed_a4w4")
 
 
 @functools.lru_cache(maxsize=1)
@@ -698,26 +693,8 @@ def _probe_aiter_pre_routed_a4w4_wgrad_gluon():
         return None
 
 
-@functools.lru_cache(maxsize=1)
-def _probe_aiter_pre_routed_a8w4():
-    """Resolve the MXFP8-activation x MXFP4-weight expert API."""
-    try:
-        from aiter.ops.triton.moe.sonic_mxfp4 import moe_pre_routed_a8w4
-
-        return moe_pre_routed_a8w4
-    except (ImportError, OSError):
-        return None
-
-
-@functools.lru_cache(maxsize=1)
-def _probe_aiter_pre_routed_a8w4f():
-    """Resolve the FP8xFP4 forward + BF16-activation dgrad expert API."""
-    try:
-        from aiter.ops.triton.moe.sonic_mxfp4 import moe_pre_routed_a8w4f
-
-        return moe_pre_routed_a8w4f
-    except (ImportError, OSError):
-        return None
+_probe_aiter_pre_routed_a8w4 = _cached_aiter_attr(_SONIC_MXFP4, "moe_pre_routed_a8w4")
+_probe_aiter_pre_routed_a8w4f = _cached_aiter_attr(_SONIC_MXFP4, "moe_pre_routed_a8w4f")
 
 
 @functools.lru_cache(maxsize=1)
@@ -745,7 +722,6 @@ def _probe_aiter_gemm_afp4wfp4_linear():
     """
     try:
         import torch
-
         from aiter.ops.triton.gemm.basic.gemm_afp4wfp4 import gemm_afp4wfp4
         from aiter.ops.triton.quant.quant import dynamic_mxfp4_quant
     except (ImportError, OSError):
@@ -770,12 +746,6 @@ def _probe_aiter_gemm_afp4wfp4_linear():
 _probe_aiter_mxfp4_linear = _probe_aiter_gemm_afp4wfp4_linear
 
 
-@functools.lru_cache(maxsize=1)
-def _probe_aiter_pack_pre_routed_weights():
-    """Resolve the weight-packing helper used to cache packed experts per step."""
-    try:
-        from aiter.ops.triton.moe.sonic_mxfp4 import pack_pre_routed_weights
-
-        return pack_pre_routed_weights
-    except (ImportError, OSError):
-        return None
+_probe_aiter_pack_pre_routed_weights = _cached_aiter_attr(
+    _SONIC_MXFP4, "pack_pre_routed_weights"
+)

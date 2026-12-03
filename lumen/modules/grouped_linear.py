@@ -124,10 +124,6 @@ class LumenGroupedLinear(nn.Module):
             param.allreduce = not (is_expert and self.expert_parallel)
 
     def forward(self, x: torch.Tensor, m_splits, m_splits_gpu=None):
-        if hasattr(self, "_mxfp4_fc"):
-            from lumen.models.mxfp4_moe import module_forward
-
-            return module_forward(self, x, m_splits)
         outputs = []
         offset = 0
         for i in range(self.num_gemms):

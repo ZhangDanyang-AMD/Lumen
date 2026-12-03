@@ -2,6 +2,7 @@
 # Copyright (c) 2026, Advanced Micro Devices, Inc. All rights reserved.
 """Dispatch pre-routed quantized experts without silently changing precision."""
 
+import functools
 import logging
 
 from lumen.ops.dispatch import (
@@ -74,9 +75,15 @@ def _dgrad_sr_kwargs(dgrad_sr):
     return {"dgrad_sr": dgrad_sr}
 
 
-def pre_routed_w4a16(x, scores, counts, w1, w2, packed=None):
-    operation, name = _resolve("w4a16")
-    return _run(operation, name, x, scores, counts, w1, w2, packed)
+def _recipe_entry(recipe):
+    def entry(x, scores, counts, w1, w2, packed=None):
+        operation, name = _resolve(recipe)
+        return _run(operation, name, x, scores, counts, w1, w2, packed)
+
+    return entry
+
+
+pre_routed_w4a16 = _recipe_entry("w4a16")
 
 
 def pre_routed_a4w4(
@@ -171,14 +178,8 @@ def pre_routed_a4w4(
     )
 
 
-def pre_routed_a8w4(x, scores, counts, w1, w2, packed=None):
-    operation, name = _resolve("a8w4")
-    return _run(operation, name, x, scores, counts, w1, w2, packed)
-
-
-def pre_routed_a8w4f(x, scores, counts, w1, w2, packed=None):
-    operation, name = _resolve("a8w4f")
-    return _run(operation, name, x, scores, counts, w1, w2, packed)
+pre_routed_a8w4 = _recipe_entry("a8w4")
+pre_routed_a8w4f = _recipe_entry("a8w4f")
 
 
 def pre_routed_quantized(
@@ -277,28 +278,20 @@ def pre_routed_quantized_mapped(
     )
 
 
-# Preserve the optional Round-80 dual-orientation weight pack.
-_DUAL_PACK_PROBE = None
-
-
+@functools.lru_cache(maxsize=1)
 def _probe_aiter_pack_pre_routed_weights_dual():
     """Resolve the optional public dual-pack API once; None means unavailable."""
-    global _DUAL_PACK_PROBE
-    if _DUAL_PACK_PROBE is None:
-        try:
-            from aiter.ops.triton.gemm.grouped.sonic_mxfp4 import (
-                pack_pre_routed_weights_dual as _op,
-            )
+    try:
+        from aiter.ops.triton.gemm.grouped.sonic_mxfp4 import (
+            pack_pre_routed_weights_dual,
+        )
 
-            _DUAL_PACK_PROBE = _op
-        except (
-            Exception
-        ) as exc:  # optional feature: fall back to the old loop, with a log
-            logger.warning(
-                "R80 dual weight pack unavailable (%r); using old 4-call loop", exc
-            )
-            _DUAL_PACK_PROBE = False
-    return _DUAL_PACK_PROBE or None
+        return pack_pre_routed_weights_dual
+    except Exception as exc:
+        logger.warning(
+            "R80 dual weight pack unavailable (%r); using old 4-call loop", exc
+        )
+        return None
 
 
 def pack_pre_routed_weights_dual(w1, w2):
