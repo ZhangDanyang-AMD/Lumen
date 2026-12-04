@@ -1,0 +1,5064 @@
+{
+  "bucketed": {
+    "310abd84a2cbcdc2e0c158edbadceb79aa08da7e54f885f020fda1e83934a618": {
+      "bucket_level": 1,
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "min_speedup_full": 1.7415688135629328,
+        "per_m_speedup": {
+          "1120": 1.8454206967449114,
+          "1152": 1.7415688135629328,
+          "1184": 1.8358424377377534,
+          "2016": 1.8013831944751315
+        },
+        "source": "full-op-path benchmark, bucket-min policy"
+      },
+      "m_max": 2016,
+      "m_min": 1120,
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2048,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            2048,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 2048,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "3ce5a66479191a6da6b294b2e0208ce255a9af6e099056c4dd4309438f634075": {
+      "bucket_level": 1,
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "min_speedup_full": 1.05328887651133,
+        "per_m_speedup": {
+          "1120": 1.0968164736472472,
+          "1152": 1.0967952300463977,
+          "1184": 1.0785607472201852,
+          "2016": 1.05328887651133
+        },
+        "source": "full-op-path benchmark, bucket-min policy"
+      },
+      "m_max": 2016,
+      "m_min": 1120,
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2048,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            2048,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 2048,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "5fdc3a067ad2aa053d199c690eca554a9ca173efed324f6a198971ed66566513": {
+      "bucket_level": 1,
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "min_speedup_full": 1.7786013439759636,
+        "per_m_speedup": {
+          "1280": 1.7786013439759636,
+          "1536": 2.0087522353494336
+        },
+        "source": "full-op-path benchmark, bucket-min policy"
+      },
+      "m_max": 1536,
+      "m_min": 1280,
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2048,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            64,
+            4096
+          ],
+          "stride": [
+            4096,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 2048,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "9576cf164f37e36efa9dacc018d97a19566dd99fee56ce50078c917754b02d50": {
+      "bucket_level": 1,
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "min_speedup_full": 2.044002678179172,
+        "per_m_speedup": {
+          "1280": 2.1016047448918775,
+          "1536": 2.044002678179172
+        },
+        "source": "full-op-path benchmark, bucket-min policy"
+      },
+      "m_max": 1536,
+      "m_min": 1280,
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2048,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            64,
+            6144
+          ],
+          "stride": [
+            6144,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 2048,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "97f2071cb772707c4101e8fc031aea33fc23d104aeeb6d66f45b40863abf649a": {
+      "bucket_level": 1,
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "min_speedup_full": 1.1213189352412634,
+        "per_m_speedup": {
+          "2688": 1.2793786824384483,
+          "2752": 1.1924723326098485,
+          "3264": 1.1450037555432848,
+          "3680": 1.1213189352412634
+        },
+        "source": "full-op-path benchmark, bucket-min policy"
+      },
+      "m_max": 3680,
+      "m_min": 2688,
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 4096,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "ab936bba1cb773f112bc3dfde878647187d92ff78501895e874738c37f558526": {
+      "bucket_level": 1,
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "min_speedup_full": 2.3901809596609107,
+        "per_m_speedup": {
+          "1280": 2.4772388809772874,
+          "1536": 2.3901809596609107
+        },
+        "source": "full-op-path benchmark, bucket-min policy"
+      },
+      "m_max": 1536,
+      "m_min": 1280,
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2048,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            64,
+            24576
+          ],
+          "stride": [
+            24576,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 2048,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "ae47920f0a18f0cf9df230ec0f9e58942f5e071bb5188d968b7d1bd3117d52c9": {
+      "bucket_level": 1,
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "min_speedup_full": 1.3176137464806088,
+        "per_m_speedup": {
+          "2688": 1.4864071902770606,
+          "2752": 1.5392259665251182,
+          "3264": 1.3689385434866868,
+          "3680": 1.3176137464806088
+        },
+        "source": "full-op-path benchmark, bucket-min policy"
+      },
+      "m_max": 3680,
+      "m_min": 2688,
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 4096,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "b8456498336d8c462c84ddbfe55c69195cf75d6b87f2af0f66a405edc85a8ce7": {
+      "bucket_level": 1,
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "min_speedup_full": 1.8998737334424303,
+        "per_m_speedup": {
+          "1280": 2.071489346819423,
+          "1536": 1.8998737334424303
+        },
+        "source": "full-op-path benchmark, bucket-min policy"
+      },
+      "m_max": 1536,
+      "m_min": 1280,
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2048,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "o_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            64,
+            4096
+          ],
+          "stride": [
+            4096,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 2048,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    }
+  },
+  "exact": {
+    "03e0189d04c85e61241312eaf41097399635c569e0fe44ec2e7b97fec2f5515c": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.20728200674057007,
+        "flydsl_full_p95_ms": 0.2186020016670227,
+        "flydsl_gemm_ms": 0.0928409993648529,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.28309257925331,
+        "speedup_gemm": 1.9750111308100502,
+        "triton_full_ms": 0.26596200466156006,
+        "triton_gemm_ms": 0.18336200714111328
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            6144,
+            640
+          ],
+          "shuffled": false,
+          "stride": [
+            640,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            640
+          ],
+          "shuffled": false,
+          "stride": [
+            640,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            192,
+            1280
+          ],
+          "stride": [
+            1280,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            1280
+          ],
+          "stride": [
+            1280,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 1280,
+          "m": 6144,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "03f7f87a06ff69079831b55c98b8c906496ead6787d394acbffb31d0ad0fde1e": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.10276100039482117,
+        "flydsl_full_p95_ms": 0.10908100008964539,
+        "flydsl_gemm_ms": 0.059560999274253845,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.1016047448918775,
+        "speedup_gemm": 2.734020736684437,
+        "triton_full_ms": 0.21596300601959229,
+        "triton_gemm_ms": 0.16284100711345673
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1280,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            40,
+            6144
+          ],
+          "stride": [
+            6144,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 1280,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "050f2a5367bfc0e9f3f07b39fbd0caffaf3710666b8785e89984082d78dd40c5": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.16984200477600098,
+        "flydsl_full_p95_ms": 0.18072199821472168,
+        "flydsl_gemm_ms": 0.07072100043296814,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.4681998549908826,
+        "speedup_gemm": 2.3444380390585264,
+        "triton_full_ms": 0.2493620067834854,
+        "triton_gemm_ms": 0.165801003575325
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2560
+          ],
+          "shuffled": false,
+          "stride": [
+            2560,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2560
+          ],
+          "shuffled": false,
+          "stride": [
+            2560,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "o_proj",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 5120,
+          "m": 4096,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "060dffaaafc433769545f86431ad4ba3c619fa77fb5618a22f1181161a12ef33": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.19576199352741241,
+        "flydsl_full_p95_ms": 0.2019219994544983,
+        "flydsl_gemm_ms": 0.15376199781894684,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.040457351988013,
+        "speedup_gemm": 0.9768407991128419,
+        "triton_full_ms": 0.20368200540542603,
+        "triton_gemm_ms": 0.1502009928226471
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2688,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            2688,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 2688,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "07f66b9d7e119ad3fea9653367b6687be778a0415875c4de1ac9320e5c51e18c": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.15712200105190277,
+        "flydsl_full_p95_ms": 0.1645209938287735,
+        "flydsl_gemm_ms": 0.05828100070357323,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.3833963422250113,
+        "speedup_gemm": 2.2594326112117167,
+        "triton_full_ms": 0.21736200153827667,
+        "triton_gemm_ms": 0.13168199360370636
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            6144,
+            768
+          ],
+          "shuffled": false,
+          "stride": [
+            768,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            768
+          ],
+          "shuffled": false,
+          "stride": [
+            768,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            192,
+            1536
+          ],
+          "stride": [
+            1536,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            1536
+          ],
+          "stride": [
+            1536,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 1536,
+          "m": 6144,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "0f7f5648d3eef5c5c010d27b6340989d99e0b7f92aa94c1e293e948920d16c05": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.1748020052909851,
+        "flydsl_full_p95_ms": 0.18340200185775757,
+        "flydsl_gemm_ms": 0.13296200335025787,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.0967952300463977,
+        "speedup_gemm": 1.0998705694060773,
+        "triton_full_ms": 0.19172200560569763,
+        "triton_gemm_ms": 0.1462409943342209
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1152,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            1152,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 1152,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "107e1baf86b38820795ff5370fa672d39f0142c049605e47189d723686d56ee9": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.12780199944972992,
+        "flydsl_full_p95_ms": 0.13276199996471405,
+        "flydsl_gemm_ms": 0.08200100064277649,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.063520161200525,
+        "speedup_gemm": 2.495115931436596,
+        "triton_full_ms": 0.2637220025062561,
+        "triton_gemm_ms": 0.20460200309753418
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            5120,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "o_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            160,
+            4096
+          ],
+          "stride": [
+            4096,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 5120,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "2abdec622a4620ad6de15700be0b6681bdf23504780b2c5da1be68dda4776ee5": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.09428100287914276,
+        "flydsl_full_p95_ms": 0.10008099675178528,
+        "flydsl_gemm_ms": 0.05112000182271004,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.8998737334424303,
+        "speedup_gemm": 2.6291273238155277,
+        "triton_full_ms": 0.17912200093269348,
+        "triton_gemm_ms": 0.13440099358558655
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1536,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "o_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            48,
+            4096
+          ],
+          "stride": [
+            4096,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 1536,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "2c91a5d6925997d950ec8dc3ba7030cd5bf0e4018530dc062610ed2212b06062": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.19852200150489807,
+        "flydsl_full_p95_ms": 0.20632199943065643,
+        "flydsl_gemm_ms": 0.09836100041866302,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.6463817159821674,
+        "speedup_gemm": 2.4733583854916645,
+        "triton_full_ms": 0.3268429934978485,
+        "triton_gemm_ms": 0.2432820051908493
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            6144,
+            2560
+          ],
+          "shuffled": false,
+          "stride": [
+            2560,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2560
+          ],
+          "shuffled": false,
+          "stride": [
+            2560,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            192,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 5120,
+          "m": 6144,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "3387b53c8d9886f1935cf9f92a4477441f4f3f47feace772fa86794c69169d34": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.09560099989175797,
+        "flydsl_full_p95_ms": 0.10020100325345993,
+        "flydsl_gemm_ms": 0.05324000120162964,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.9246869522448498,
+        "speedup_gemm": 2.535706248971417,
+        "triton_full_ms": 0.18400199711322784,
+        "triton_gemm_ms": 0.13500100374221802
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2304,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "o_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            72,
+            4096
+          ],
+          "stride": [
+            4096,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 2304,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "358cf043089b0efaf0c3172bdaeccf3714cd5fcfb5046d47ff12efa1f83443a6": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.10280100256204605,
+        "flydsl_full_p95_ms": 0.10740099847316742,
+        "flydsl_gemm_ms": 0.060839999467134476,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.7786013439759636,
+        "speedup_gemm": 2.311670010794402,
+        "triton_full_ms": 0.18284200131893158,
+        "triton_gemm_ms": 0.14064200222492218
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1280,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            40,
+            4096
+          ],
+          "stride": [
+            4096,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 1280,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "38f560e3c42eaaf58e3a0c85f5b91dbeeb02101f267f5e9e8e05f22950670041": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.31268298625946045,
+        "flydsl_full_p95_ms": 0.33184298872947693,
+        "flydsl_gemm_ms": 0.26520299911499023,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.1862621641456743,
+        "speedup_gemm": 1.2481118666740985,
+        "triton_full_ms": 0.3709239959716797,
+        "triton_gemm_ms": 0.33100301027297974
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4992,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            4992,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 4992,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "4d4c8da8e9f454779610209ee6ccf574e608ade99494a5b225eb14045d7d2d8f": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.36200401186943054,
+        "flydsl_full_p95_ms": 0.3652440011501312,
+        "flydsl_gemm_ms": 0.287322998046875,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.5392259665251182,
+        "speedup_gemm": 1.4772363955456718,
+        "triton_full_ms": 0.5572059750556946,
+        "triton_gemm_ms": 0.4244439899921417
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2752,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            2752,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 2752,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "4e5b4ac0b440d70e02e5dbff8a0f0b9f978590cff55d95eff55f7a7af980def1": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.12328200042247772,
+        "flydsl_full_p95_ms": 0.1300410032272339,
+        "flydsl_gemm_ms": 0.08128000050783157,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.0087522353494336,
+        "speedup_gemm": 2.48132382003218,
+        "triton_full_ms": 0.24764299392700195,
+        "triton_gemm_ms": 0.20168200135231018
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1536,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            48,
+            4096
+          ],
+          "stride": [
+            4096,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 1536,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "4e75cd6f841734178c554e85bff3e1ef76c7912ee7f1671e3909bf69f7414a53": {
+      "config": "flydsl_64x128x256",
+      "evidence": {
+        "flydsl_full_ms": 0.20648199319839478,
+        "flydsl_full_p95_ms": 0.21192200481891632,
+        "flydsl_gemm_ms": 0.09600099921226501,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.2810947600205878,
+        "speedup_gemm": 1.921667428791041,
+        "triton_full_ms": 0.2645229995250702,
+        "triton_gemm_ms": 0.18448199331760406
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            1152
+          ],
+          "shuffled": false,
+          "stride": [
+            1152,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            1152
+          ],
+          "shuffled": false,
+          "stride": [
+            1152,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "o_proj",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            2304
+          ],
+          "stride": [
+            2304,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            2304
+          ],
+          "stride": [
+            2304,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 2304,
+          "m": 4096,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "5320a2e2d12295727034712ffb3d4e22368b151f9c06a73a19b10a89b7f9b913": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.26068300008773804,
+        "flydsl_full_p95_ms": 0.27000299096107483,
+        "flydsl_gemm_ms": 0.2178419977426529,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.1450037555432848,
+        "speedup_gemm": 1.181232342911811,
+        "triton_full_ms": 0.2984830141067505,
+        "triton_gemm_ms": 0.2573220133781433
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            3264,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            3264,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 3264,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "591e233f2c09f3b081d32c066a02091e722ce2bcb439b11225aac49162e77c68": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.14420199394226074,
+        "flydsl_full_p95_ms": 0.15160199999809265,
+        "flydsl_gemm_ms": 0.045361001044511795,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.3042953811585791,
+        "speedup_gemm": 2.335067520628463,
+        "triton_full_ms": 0.1880819946527481,
+        "triton_gemm_ms": 0.10592100024223328
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            768
+          ],
+          "shuffled": false,
+          "stride": [
+            768,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            768
+          ],
+          "shuffled": false,
+          "stride": [
+            768,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "o_proj",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            1536
+          ],
+          "stride": [
+            1536,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            1536
+          ],
+          "stride": [
+            1536,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 1536,
+          "m": 4096,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "66e2d8626f4971883658945e9d1fd429e613c03a829b7b5efba9cb4a852de8b8": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.2772830128669739,
+        "flydsl_full_p95_ms": 0.2856430113315582,
+        "flydsl_gemm_ms": 0.14876200258731842,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.5641924172142225,
+        "speedup_gemm": 2.328571790606445,
+        "triton_full_ms": 0.43372398614883423,
+        "triton_gemm_ms": 0.34640300273895264
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2560
+          ],
+          "shuffled": false,
+          "stride": [
+            2560,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2560
+          ],
+          "shuffled": false,
+          "stride": [
+            2560,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 5120,
+          "m": 4096,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "6b9328dbeed29d20f98754d1f08b3e8359208953f384341b99c56780f96a8557": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.35320401191711426,
+        "flydsl_full_p95_ms": 0.35780400037765503,
+        "flydsl_gemm_ms": 0.28456199169158936,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.4864071902770606,
+        "speedup_gemm": 1.4867902361002716,
+        "triton_full_ms": 0.5250049829483032,
+        "triton_gemm_ms": 0.42308399081230164
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2688,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            2688,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 2688,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "6be7afb6481d514d21bf04de2dcda55470a5aa640bdfa37608b913c69aa31a2f": {
+      "config": "flydsl_64x128x256",
+      "evidence": {
+        "flydsl_full_ms": 0.1952819973230362,
+        "flydsl_full_p95_ms": 0.20224200189113617,
+        "flydsl_gemm_ms": 0.08604100346565247,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.1099999366661344,
+        "speedup_gemm": 1.5876267770258778,
+        "triton_full_ms": 0.21676300466060638,
+        "triton_gemm_ms": 0.13660100102424622
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            640
+          ],
+          "shuffled": false,
+          "stride": [
+            640,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            640
+          ],
+          "shuffled": false,
+          "stride": [
+            640,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "o_proj",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            1280
+          ],
+          "stride": [
+            1280,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            1280
+          ],
+          "stride": [
+            1280,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 1280,
+          "m": 4096,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "6ccc20bf4fbd51199345e56824b7d1fa09b5aaf127f327b6d6e587673356517a": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.2382429987192154,
+        "flydsl_full_p95_ms": 0.24340300261974335,
+        "flydsl_gemm_ms": 0.19652199745178223,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.2793786824384483,
+        "speedup_gemm": 1.301040128695226,
+        "triton_full_ms": 0.3048030138015747,
+        "triton_gemm_ms": 0.2556830048561096
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2688,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            2688,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 2688,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "6e56c5e1ccfe2c099688229edae18155d02f0c6bdbf07f7f4468e4c881c868c8": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.19960199296474457,
+        "flydsl_full_p95_ms": 0.2032019942998886,
+        "flydsl_gemm_ms": 0.15300199389457703,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.9671346077282355,
+        "speedup_gemm": 2.2768591878096456,
+        "triton_full_ms": 0.3926439881324768,
+        "triton_gemm_ms": 0.348363995552063
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            5120,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            160,
+            4096
+          ],
+          "stride": [
+            4096,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 5120,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "732f165404ab295c4926e6c1d76737cee020d24f30a97e405e7d93ed352ead12": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.21432200074195862,
+        "flydsl_full_p95_ms": 0.22228200733661652,
+        "flydsl_gemm_ms": 0.17208200693130493,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.078760022487806,
+        "speedup_gemm": 1.0878650819848725,
+        "triton_full_ms": 0.23120200634002686,
+        "triton_gemm_ms": 0.18720200657844543
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2016,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            2016,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 2016,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "80b1eaa37c9f037031f741614a861bfc8cb6d9a145ba9065d6092c30f3d193ed": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.2548829913139343,
+        "flydsl_full_p95_ms": 0.25804200768470764,
+        "flydsl_gemm_ms": 0.2114419937133789,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.8358424377377534,
+        "speedup_gemm": 1.9107131178595753,
+        "triton_full_ms": 0.4679250121116638,
+        "triton_gemm_ms": 0.4040049910545349
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1184,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            1184,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 1184,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "8559e26afa8251c3483e4f38457696470174114e2206b41c3d3ae1b81dd08eff": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.10468100011348724,
+        "flydsl_full_p95_ms": 0.11160100251436234,
+        "flydsl_gemm_ms": 0.062401000410318375,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.0064959217927116,
+        "speedup_gemm": 2.6711271526862763,
+        "triton_full_ms": 0.21004199981689453,
+        "triton_gemm_ms": 0.16668100655078888
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2304,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            72,
+            6144
+          ],
+          "stride": [
+            6144,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 2304,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "8ca42e6e81d709e408eebfd4370eb0c46fd93b2fd5a4e69d79a06d18619e0ffd": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.24876299500465393,
+        "flydsl_full_p95_ms": 0.253601998090744,
+        "flydsl_gemm_ms": 0.20808200538158417,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.1924723326098485,
+        "speedup_gemm": 1.2302985638865016,
+        "triton_full_ms": 0.2966429889202118,
+        "triton_gemm_ms": 0.2560029923915863
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2752,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            2752,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 2752,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "96e14f3844f49f5ae508b3b25952c289505885425930da90a24cb2cff1c3aaa0": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.2574029862880707,
+        "flydsl_full_p95_ms": 0.29356300830841064,
+        "flydsl_gemm_ms": 0.2098419964313507,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.7415688135629328,
+        "speedup_gemm": 1.9365236739733074,
+        "triton_full_ms": 0.4482850134372711,
+        "triton_gemm_ms": 0.40636399388313293
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1152,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            1152,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 1152,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "97e99291fdb3976f01f0f14db79a905e57c659c197bbddc4dea95d897d40641d": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.22924299538135529,
+        "flydsl_full_p95_ms": 0.23276300728321075,
+        "flydsl_gemm_ms": 0.1873220056295395,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.2807501600501865,
+        "speedup_gemm": 1.326283013868384,
+        "triton_full_ms": 0.29360300302505493,
+        "triton_gemm_ms": 0.24844199419021606
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4992,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            4992,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 4992,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "980393b0f5795f2f8fd3034d742176c652246c8291d52d557aaad9a864f25e4a": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.2525629997253418,
+        "flydsl_full_p95_ms": 0.267441987991333,
+        "flydsl_gemm_ms": 0.20888200402259827,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.8454206967449114,
+        "speedup_gemm": 1.9352744511027882,
+        "triton_full_ms": 0.4660849869251251,
+        "triton_gemm_ms": 0.40424400568008423
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1120,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            1120,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 1120,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "9aa1491e3ee3636cc5bc255117712efcb90b5c71b360cc893a9541fad43b8568": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.21932299435138702,
+        "flydsl_full_p95_ms": 0.23512299358844757,
+        "flydsl_gemm_ms": 0.12148100137710571,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.5909093287047873,
+        "speedup_gemm": 2.147850241865883,
+        "triton_full_ms": 0.348922997713089,
+        "triton_gemm_ms": 0.26092299818992615
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            24576,
+            768
+          ],
+          "shuffled": false,
+          "stride": [
+            768,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            768
+          ],
+          "shuffled": false,
+          "stride": [
+            768,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            768,
+            1536
+          ],
+          "stride": [
+            1536,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            1536
+          ],
+          "stride": [
+            1536,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 1536,
+          "m": 24576,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "9c8d5ea7a52b6cc334736c46391d2986d1971dae1b9072609bf449fc1ce0aab4": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.09288100153207779,
+        "flydsl_full_p95_ms": 0.1002810001373291,
+        "flydsl_gemm_ms": 0.050919998437166214,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.071489346819423,
+        "speedup_gemm": 2.6732523050966024,
+        "triton_full_ms": 0.19240200519561768,
+        "triton_gemm_ms": 0.13612200319766998
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1280,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "o_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            40,
+            4096
+          ],
+          "stride": [
+            4096,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 1280,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "9de0cc0c60f81763f6cbf2c5c3849210ccad772a5fa22b6c343b17830348a025": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.22956199944019318,
+        "flydsl_full_p95_ms": 0.24076299369335175,
+        "flydsl_gemm_ms": 0.11484099924564362,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.4675033729519278,
+        "speedup_gemm": 2.1985441780421544,
+        "triton_full_ms": 0.336883008480072,
+        "triton_gemm_ms": 0.2524830102920532
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            640
+          ],
+          "shuffled": false,
+          "stride": [
+            640,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            640
+          ],
+          "shuffled": false,
+          "stride": [
+            640,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            1280
+          ],
+          "stride": [
+            1280,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            1280
+          ],
+          "stride": [
+            1280,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 1280,
+          "m": 4096,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "9f9e6686c6887a13f5bb15fdb1e635cb625e796eddc7be6e1ff723d691162e02": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.5649660229682922,
+        "flydsl_full_p95_ms": 0.5664860010147095,
+        "flydsl_gemm_ms": 0.34976398944854736,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.3176137464806088,
+        "speedup_gemm": 1.2745851870105074,
+        "triton_full_ms": 0.7444069981575012,
+        "triton_gemm_ms": 0.44580399990081787
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            3680,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            3680,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 3680,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "a0c5605db72fccf5c1b641cf4fb73a5e58b59751390d4ea293356068ba28912f": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.18240199983119965,
+        "flydsl_full_p95_ms": 0.19016200304031372,
+        "flydsl_gemm_ms": 0.1395619958639145,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.05328887651133,
+        "speedup_gemm": 1.047856856939901,
+        "triton_full_ms": 0.19212199747562408,
+        "triton_gemm_ms": 0.1462409943342209
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2016,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            2016,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 2016,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "a39024e8e56c293172c2d191e75afc40031f209994920fa5a7374c39e7bdc0cd": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.17784200608730316,
+        "flydsl_full_p95_ms": 0.18724200129508972,
+        "flydsl_gemm_ms": 0.07971999794244766,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.4095826691328492,
+        "speedup_gemm": 2.0812971263020175,
+        "triton_full_ms": 0.2506830096244812,
+        "triton_gemm_ms": 0.16592100262641907
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            768
+          ],
+          "shuffled": false,
+          "stride": [
+            768,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            768
+          ],
+          "shuffled": false,
+          "stride": [
+            768,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            1536
+          ],
+          "stride": [
+            1536,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            1536
+          ],
+          "stride": [
+            1536,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 1536,
+          "m": 4096,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "af0325019ceefc2bf2995dab3b608d113f638f50c9368c400d2d21a78b696f46": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.4692839980125427,
+        "flydsl_full_p95_ms": 0.5006849765777588,
+        "flydsl_gemm_ms": 0.30308300256729126,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.1164370016609344,
+        "speedup_gemm": 2.6990890066626823,
+        "triton_full_ms": 0.9932100176811218,
+        "triton_gemm_ms": 0.8180480003356934
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            5120,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            160,
+            24576
+          ],
+          "stride": [
+            24576,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 5120,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "c38885bed4a0bcde3d7be800c885d95ec4189f6e30c7291b3c087a97c0e8c63c": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.1589609980583191,
+        "flydsl_full_p95_ms": 0.16392099857330322,
+        "flydsl_gemm_ms": 0.10408099740743637,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.0938720390502463,
+        "speedup_gemm": 2.586091786293225,
+        "triton_full_ms": 0.33284398913383484,
+        "triton_gemm_ms": 0.26916301250457764
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            5120,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            160,
+            6144
+          ],
+          "stride": [
+            6144,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 5120,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "c50453437f2ddc402ebe51928565e4ac8540556eb2a95a58849645ff8d76a32c": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.46920400857925415,
+        "flydsl_full_p95_ms": 0.5139250159263611,
+        "flydsl_gemm_ms": 0.2558029890060425,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.778518425642888,
+        "speedup_gemm": 2.683967889363142,
+        "triton_full_ms": 0.8344879746437073,
+        "triton_gemm_ms": 0.6865670084953308
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            24576,
+            2560
+          ],
+          "shuffled": false,
+          "stride": [
+            2560,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2560
+          ],
+          "shuffled": false,
+          "stride": [
+            2560,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            768,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 5120,
+          "m": 24576,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "c58db90293037a2a11af24068c55fafb9a02ee01838f8d10f42222cc06799053": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.43628400564193726,
+        "flydsl_full_p95_ms": 0.4400840103626251,
+        "flydsl_gemm_ms": 0.34344300627708435,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.3689385434866868,
+        "speedup_gemm": 1.2705572310393018,
+        "triton_full_ms": 0.597245991230011,
+        "triton_gemm_ms": 0.43636399507522583
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            3264,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            3264,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 3264,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "c7f67cc08fcb728a5b79f1b3854ab542155771e5b9fa7c155f051706c05e3d57": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.18984200060367584,
+        "flydsl_full_p95_ms": 0.19600200653076172,
+        "flydsl_gemm_ms": 0.13180099427700043,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.4772388809772874,
+        "speedup_gemm": 3.218822353608219,
+        "triton_full_ms": 0.47028398513793945,
+        "triton_gemm_ms": 0.4242439866065979
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1280,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            40,
+            24576
+          ],
+          "stride": [
+            24576,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 1280,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "c864b1bf3dd24f804371ba29c39a95f3296d1a8a8eadb261c68c33f36e3d105c": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.3271630108356476,
+        "flydsl_full_p95_ms": 0.3331240117549896,
+        "flydsl_gemm_ms": 0.21396300196647644,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.6143816653456637,
+        "speedup_gemm": 3.582152119248846,
+        "triton_full_ms": 0.8553289771080017,
+        "triton_gemm_ms": 0.7664480209350586
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            24576,
+            1152
+          ],
+          "shuffled": false,
+          "stride": [
+            1152,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            1152
+          ],
+          "shuffled": false,
+          "stride": [
+            1152,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            768,
+            2304
+          ],
+          "stride": [
+            2304,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            2304
+          ],
+          "stride": [
+            2304,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 2304,
+          "m": 24576,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "ccf11acb33ba5a1403dc3325ded0d4885ec549a53f5349abfec730a9ed3fcf5c": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.2560429871082306,
+        "flydsl_full_p95_ms": 0.26676300168037415,
+        "flydsl_gemm_ms": 0.14176100492477417,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.874236109066102,
+        "speedup_gemm": 2.779071669284022,
+        "triton_full_ms": 0.4798850119113922,
+        "triton_gemm_ms": 0.3939639925956726
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            1152
+          ],
+          "shuffled": false,
+          "stride": [
+            1152,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            1152
+          ],
+          "shuffled": false,
+          "stride": [
+            1152,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            2304
+          ],
+          "stride": [
+            2304,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            2304
+          ],
+          "stride": [
+            2304,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 2304,
+          "m": 4096,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "cec38b15a76dd685d9090ab7b5e71c5a8a25f50125db6778efe4772d40289f94": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.27732300758361816,
+        "flydsl_full_p95_ms": 0.2806830108165741,
+        "flydsl_gemm_ms": 0.22436299920082092,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.8013831944751315,
+        "speedup_gemm": 1.819569248229332,
+        "triton_full_ms": 0.4995650053024292,
+        "triton_gemm_ms": 0.4082440137863159
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2016,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            2016,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 2016,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "cf4bed42d6f2741740374327ae7112c68bd80a0c63fe713d66518d0f1c4b8d3e": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.13164100050926208,
+        "flydsl_full_p95_ms": 0.13616199791431427,
+        "flydsl_gemm_ms": 0.08872099965810776,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.912800797077022,
+        "speedup_gemm": 2.3273181545979735,
+        "triton_full_ms": 0.2518030107021332,
+        "triton_gemm_ms": 0.20648199319839478
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2304,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            72,
+            4096
+          ],
+          "stride": [
+            4096,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 2304,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "cffe2be5d3adbecc6952018e1c75ab5fcfff145c06866ab1d48982e955d17f8a": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.19796200096607208,
+        "flydsl_full_p95_ms": 0.20176200568675995,
+        "flydsl_gemm_ms": 0.13384099304676056,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.3901809596609107,
+        "speedup_gemm": 3.1581057807592745,
+        "triton_full_ms": 0.47316500544548035,
+        "triton_gemm_ms": 0.4226840138435364
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1536,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            48,
+            24576
+          ],
+          "stride": [
+            24576,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 1536,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "d2c288b5887cdbfa2227136f0a613cc08da1196169ccd2f65edc02efdf070cd2": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.17464199662208557,
+        "flydsl_full_p95_ms": 0.17888200283050537,
+        "flydsl_gemm_ms": 0.13392199575901031,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.0785607472201852,
+        "speedup_gemm": 1.0821374213297286,
+        "triton_full_ms": 0.1883620023727417,
+        "triton_gemm_ms": 0.14492200314998627
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1184,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            1184,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 1184,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "d5c3d5a148bd91b4e43becf88bcb2595da9dd1db045b3c3cd79fd593089a2342": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.10272099822759628,
+        "flydsl_full_p95_ms": 0.10988099873065948,
+        "flydsl_gemm_ms": 0.06024099886417389,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.044002678179172,
+        "speedup_gemm": 2.6812636588620737,
+        "triton_full_ms": 0.20996199548244476,
+        "triton_gemm_ms": 0.1615220010280609
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1536,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            48,
+            6144
+          ],
+          "stride": [
+            6144,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 1536,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "da1dc8fdd1c6aa85d040fe1f8c0904b5b0ad3d432e7827540eb3fd933997fafd": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.2705230116844177,
+        "flydsl_full_p95_ms": 0.2795630097389221,
+        "flydsl_gemm_ms": 0.15912200510501862,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.933606294243871,
+        "speedup_gemm": 2.8916427096435013,
+        "triton_full_ms": 0.5230849981307983,
+        "triton_gemm_ms": 0.4601239860057831
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            24576,
+            640
+          ],
+          "shuffled": false,
+          "stride": [
+            640,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            640
+          ],
+          "shuffled": false,
+          "stride": [
+            640,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            768,
+            1280
+          ],
+          "stride": [
+            1280,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            1280
+          ],
+          "stride": [
+            1280,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 1280,
+          "m": 24576,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "e36bdcb5a09f41e260f6d8005f1a54f18f155632cf7ff1b96ebf8e1502fd6767": {
+      "config": "flydsl_4wave_256x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.23124299943447113,
+        "flydsl_full_p95_ms": 0.2361219972372055,
+        "flydsl_gemm_ms": 0.14176100492477417,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 2.306686071519362,
+        "speedup_gemm": 3.127270529420545,
+        "triton_full_ms": 0.5334050059318542,
+        "triton_gemm_ms": 0.443325012922287
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            2304,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            72,
+            24576
+          ],
+          "stride": [
+            24576,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 2304,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "e5f9634556fbe1bbd58100fed826c0c3eb74a75d64b8285a94be0738e9a9ea8e": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.2690429985523224,
+        "flydsl_full_p95_ms": 0.27280300855636597,
+        "flydsl_gemm_ms": 0.22588199377059937,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.1213189352412634,
+        "speedup_gemm": 1.1524733941284084,
+        "triton_full_ms": 0.3016830086708069,
+        "triton_gemm_ms": 0.2603229880332947
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            3680,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            12288,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "down_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            3680,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            384,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 3680,
+          "n": 12288
+        },
+        "signature_schema": 1
+      }
+    },
+    "ea5c88b98af0177d9ff560d13ee71db3821ed8ff37c1ca7fbf6cd75c14e79e0a": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.20424200594425201,
+        "flydsl_full_p95_ms": 0.21184200048446655,
+        "flydsl_gemm_ms": 0.16336199641227722,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.1625522409195845,
+        "speedup_gemm": 1.1466681954399867,
+        "triton_full_ms": 0.2374420017004013,
+        "triton_gemm_ms": 0.1873220056295395
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4992,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            2048
+          ],
+          "shuffled": false,
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "o_proj",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            4992,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            128
+          ],
+          "stride": [
+            128,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 4096,
+          "m": 4992,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "ef01e011aa1a245c172b20bb6651c13c852c0bbe23951d0ebb7cbde54fc19dd3": {
+      "config": "flydsl_64x128x256",
+      "evidence": {
+        "flydsl_full_ms": 0.17664100229740143,
+        "flydsl_full_p95_ms": 0.1942020058631897,
+        "flydsl_gemm_ms": 0.1345209926366806,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.1082477509826283,
+        "speedup_gemm": 1.0788056472901677,
+        "triton_full_ms": 0.19576199352741241,
+        "triton_gemm_ms": 0.1451220065355301
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            1120,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            3072
+          ],
+          "shuffled": false,
+          "stride": [
+            3072,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            1120,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            192
+          ],
+          "stride": [
+            192,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 6144,
+          "m": 1120,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "f04ed88aa3724636f6acd160891186e9926ceaea19b6887f219034ff77464829": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.5386859774589539,
+        "flydsl_full_p95_ms": 0.5442450046539307,
+        "flydsl_gemm_ms": 0.409604012966156,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.9307928575688529,
+        "speedup_gemm": 1.954690290984522,
+        "triton_full_ms": 1.0400910377502441,
+        "triton_gemm_ms": 0.8006489872932434
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4992,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            12288
+          ],
+          "shuffled": false,
+          "stride": [
+            12288,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "gate_up",
+        "phase": "dgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            4992,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            768
+          ],
+          "stride": [
+            768,
+            1
+          ],
+          "swizzled": false
+        },
+        "shape": {
+          "k": 24576,
+          "m": 4992,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    },
+    "fdabf72c7bf65937823b82b53379c073e77cc6fb63d9e9c9ecd8583c8953a055": {
+      "config": "flydsl_64x256x256",
+      "evidence": {
+        "flydsl_full_ms": 0.21792200207710266,
+        "flydsl_full_p95_ms": 0.22704200446605682,
+        "flydsl_gemm_ms": 0.1050809994339943,
+        "iters": 15,
+        "same_output": true,
+        "source": "full-op-path benchmark",
+        "speedup_full": 1.584805577599997,
+        "speedup_gemm": 2.516944131032543,
+        "triton_full_ms": 0.3453640043735504,
+        "triton_gemm_ms": 0.2644830048084259
+      },
+      "signature": {
+        "a": {
+          "dtype": "torch.uint8",
+          "shape": [
+            6144,
+            1152
+          ],
+          "shuffled": false,
+          "stride": [
+            1152,
+            1
+          ]
+        },
+        "b": {
+          "dtype": "torch.uint8",
+          "shape": [
+            4096,
+            1152
+          ],
+          "shuffled": false,
+          "stride": [
+            1152,
+            1
+          ]
+        },
+        "impl": "f2fca7a801246ed73babfcbb7445636f82098c453bf1c3a32fed59c2b3d02f04",
+        "op_class": "qkv",
+        "phase": "wgrad",
+        "quant": {
+          "block_size": 32,
+          "packed": "fp4x2",
+          "scale": "e8m0"
+        },
+        "scale_a": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            192,
+            2304
+          ],
+          "stride": [
+            2304,
+            1
+          ],
+          "swizzled": true
+        },
+        "scale_b": {
+          "dim": 2,
+          "dtype": "torch.uint8",
+          "shape": [
+            128,
+            2304
+          ],
+          "stride": [
+            2304,
+            1
+          ],
+          "swizzled": true
+        },
+        "shape": {
+          "k": 2304,
+          "m": 6144,
+          "n": 4096
+        },
+        "signature_schema": 1
+      }
+    }
+  },
+  "generated_at": "2026-11-17T07:12:49.849630Z",
+  "generator": "examples/mxfp4/static_dispatch/build_static_dispatch_table.py",
+  "padded_m": {
+    "helper": "aiter.ops.gemm_op_common.get_padded_m",
+    "levels": [
+      0,
+      1
+    ]
+  },
+  "policy": {
+    "bit_identical_required": true,
+    "kernel_legal_required": true,
+    "min_full_path_speedup": 1.03,
+    "scope": [
+      "dgrad",
+      "wgrad"
+    ]
+  },
+  "prerequisites": {
+    "aiter": {
+      "ops/gemm_op_a4w4.py": "a2fbec61f6a230ddcdc29ac92e28551f0ac98be9a415356437175f298a4209e5",
+      "ops/triton/gemm/basic/gemm_afp4wfp4.py": "bbd8aea98c2c07c1ba6fbc11be494dd31ed59612be0fcf1dbb6aee0ad17ed2be",
+      "ops/triton/gemm/basic/gemm_afp4wfp4_preshuffle.py": "missing",
+      "tuned_gemm.py": "ca379a3176c8234b497d738f7797b4560af84bdc3ffcf8dfce4b12769c3621d4"
+    },
+    "arch": "gfx950",
+    "block_size": 32,
+    "flydsl_runtime": "0.3.4.1",
+    "lumen_linear_module": "9044bb51c45d8cc835cdcce0a0f786cd3b298974709a4a6bc153b4483b64f58e",
+    "lumen_version": "0.4.0",
+    "mxfp4_config_table": "64ca239ad3475845c29ac802852d0c7cb16d724fb26b1061520a1fc745e4d857",
+    "static_dispatch_module": "175b1339ef41a4dc8184f5dc76e28dc6b299e2ae09e05213ea708b43bb7c576f",
+    "torch": "2.13.0+git733fca1"
+  },
+  "schema": 1,
+  "table_version": "mxfp4-flydsl-static-v1"
+}

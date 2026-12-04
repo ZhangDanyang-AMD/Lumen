@@ -51,7 +51,12 @@ from lumen.ops.dispatch import (
     _probe_flydsl_gemm_mxfp4,
     try_backends,
 )
-from lumen.ops.quantize import flydsl_mxfp4, mxfp4_asm, mxfp4_autotune
+from lumen.ops.quantize import (
+    flydsl_mxfp4,
+    mxfp4_asm,
+    mxfp4_autotune,
+    mxfp4_static_dispatch,
+)
 from lumen.quantize.config import _get_float8_e4m3
 from lumen.quantize.descriptor import FP8Descriptor
 
@@ -537,12 +542,19 @@ def quantize_input(
             x_2d, _orig_m = pad_to_block(x_2d, mxfp4_block, dim=0)
         x_2d, _orig_n = pad_to_block(x_2d, mxfp4_block, dim=-1)
         if is_weight:
-            x_fp4, x_scale = convert_to_mxfp4_2d(
-                x_2d, block_size=mxfp4_block, use_sr=use_sr,
-                shuffle_data=shuffle_data,
-            )
-            if shuffle_data:
-                _mark_mxfp4_data_shuffled(x_fp4)
+            if os.environ.get("LUMEN_A8W4") == "1":
+                # 1×32 per-row scale: each output row has its own E8M0 scale per
+                # 32-K group.  Norm layers (q_norm, k_norm, *_layernorm) are
+                # RMSNorm, not Linear, and never enter this branch.
+                from lumen.ops.quantize.a8w4 import quantize_weight
+                x_fp4, x_scale = quantize_weight(x_2d)
+            else:
+                x_fp4, x_scale = convert_to_mxfp4_2d(
+                    x_2d, block_size=mxfp4_block, use_sr=use_sr,
+                    shuffle_data=shuffle_data,
+                )
+                if shuffle_data:
+                    _mark_mxfp4_data_shuffled(x_fp4)
         else:
             x_fp4, x_scale = convert_to_mxfp4(
                 x_2d, block_size=mxfp4_block, axis=-1, use_sr=use_sr,
@@ -1153,13 +1165,53 @@ def _shuffle_mxfp4_weight(w_fp4, arch=None):
 _MXFP4_PRESHUFFLE_MIN_WEIGHT_BYTES = 16 * 1024 * 1024
 
 _MXFP4_PRESHUFFLE_ENV = os.environ.get("LUMEN_MXFP4_PRESHUFFLE")
+# "1" forces the shuffled backend even below the weight-size threshold; "0"
+# removes it from the candidate list entirely, which is what a caller wants when
+# training must run the same kernel as the inference stack; unset keeps the size
+# heuristic.
 
 
-def _mxfp4_preshuffle_supported(a_fp4, w_fp4):
-    """True when the shuffled-layout kernel can run this shape at all."""
+def _mxfp4_preshuffle_supported(a_fp4, w_fp4, arch=None):
+    """True when the shuffled-layout kernel can run this shape at all.
+
+    Three tilings have to divide exactly: the B operand's 16-row tiles, and
+    AITER's scale stripe/k-chunk pair for *both* scale tensors.
+    ``_shuffle_scale_tile_gfx950`` builds its 7-D view from
+    ``rows // stripe`` and ``cols // kchunk`` -- floored, never padded -- so a
+    shape that does not divide raises from that reshape instead: 410 rows by
+    128 scales asks for 52480 elements in a 49152-element view.
+    ``_shuffle_mxfp4_scale`` pads nothing either; it has a fast path for
+    exactly-tiled input and otherwise hands the tensor to the same AITER
+    helper. Refusing the shape here is what keeps the static fallback from
+    offering a backend that cannot run it.
+    """
+    if _MXFP4_PRESHUFFLE_ENV == "0":
+        # Deprioritizing is not enough: the static fallback is
+        # ``candidates[0][0]``, so a shape under the weight-size threshold still
+        # lands on this backend. A request to stay on the inference kernel has to
+        # make the backend illegal.
+        return False
+    if arch is None:
+        from lumen.ops.quantize.ops import triton_arch
+
+        arch = triton_arch()
+    tiling = _MXFP4_SCALE_SHUFFLE_TILING.get(arch)
+    if tiling is None:
+        # Without a tiling pair _gemm_mxfp4_aiter_preshuffle raises, so the
+        # shape is not runnable no matter how well it tiles.
+        return False
+    preshuffle_factor, scale_kwidth = tiling
+    packed_k = a_fp4.shape[1]
+    if packed_k % 16:
+        # Two FP4 values per byte, 32 per block: a row must hold whole blocks
+        # before it has a whole number of scale columns.
+        return False
     return (
         w_fp4.shape[0] % _MXFP4_SHUFFLE_N_MULTIPLE == 0
         and a_fp4.shape[0] >= 32
+        and a_fp4.shape[0] % preshuffle_factor == 0
+        and w_fp4.shape[0] % preshuffle_factor == 0
+        and (packed_k // 16) % scale_kwidth == 0
     )
 
 
@@ -1230,6 +1282,8 @@ def _mxfp4_can_fuse_scale_swizzle(*scale_shapes):
     which also fixes the padding used by FlyDSL, makes the fused layout valid
     for either direct implementation; row-major fallbacks undo it.
     """
+    if os.environ.get("LUMEN_A8W4") == "1":
+        return False  # A8W4 1×32: scales already row-major [N, K//32], no fuse swizzle.
     from lumen.ops.quantize.ops import mxfp4_scale_swizzle_supported, triton_arch
 
     if triton_arch() != "gfx950":
@@ -1365,7 +1419,10 @@ def _mxfp4_wgrad_activation_operand(
 # both scale tensors), so it only pays off on large weights. Measured on gfx950
 # at M=8192: the crossover sits at 24-28 MiB when each call is synced, ~10 MiB
 # when the queue stays full. Gate on the pessimistic bracket, since a launch-bound
-# step cannot hide the prologue. LUMEN_MXFP4_ASM=1 skips the check.
+# step cannot hide the prologue.
+# "1" forces the backend on below that threshold; "0" removes it from the
+# candidate list entirely (the static fallback would otherwise still pick it for
+# large weights); unset keeps the size heuristic.
 _MXFP4_ASM_MIN_WEIGHT_BYTES = 26 * 1024 * 1024
 
 _MXFP4_ASM_ENV = os.environ.get("LUMEN_MXFP4_ASM")
@@ -1385,6 +1442,11 @@ def _mxfp4_asm_supported(a_fp4, w_fp4, asm_snapshot=None):
     """True when a prebuilt A4W4 ASM kernel can correctly run this shape."""
     from lumen.ops.quantize.ops import triton_arch
 
+    if _MXFP4_ASM_ENV == "0":
+        # As with the shuffled switch: deprioritizing is not enough, because the
+        # static fallback is ``candidates[0][0]`` and large weights still reach
+        # this backend. Requesting it off has to make it illegal.
+        return False
     arch = asm_snapshot.arch if asm_snapshot is not None else triton_arch()
     if arch not in _MXFP4_ASM_ARCHS:
         return False
@@ -1952,8 +2014,85 @@ _MXFP4_BACKEND_KIND.update(
 )
 
 
-def gemm_mxfp4_dispatch(a_fp4, w_fp4, scale_a, scale_w):
+def _mxfp4_static_dispatch_gemm(
+    a_fp4, w_fp4, scale_a, scale_w, phase, op_class
+):
+    """Run one MXFP4 GEMM through the versioned static table.
+
+    This path deliberately bypasses ``_mxfp4_resolve_backend``: the static table
+    is the only source of FlyDSL decisions, and anything that is not an exact
+    validated hit executes the plain Triton kernel.  An implicit Lumen default
+    (shuffled/preshuffled/ASM/autotuned winner) must never be reachable here.
+    """
+    if not _mxfp4_probe_backends() or _fast_mxfp4_gemm_fn is None:
+        raise RuntimeError(
+            "MXFP4 static dispatch requires the plain Triton MXFP4 kernel; "
+            "the install probe did not find it"
+        )
+    b_shuffled = _is_mxfp4_data_shuffled(w_fp4)
+    flags = {
+        "a_shuffled": _is_mxfp4_data_shuffled(a_fp4),
+        "b_shuffled": b_shuffled,
+        "scale_a_swizzled": _is_mxfp4_scale_swizzled(scale_a),
+        "scale_b_swizzled": _is_mxfp4_scale_swizzled(scale_w),
+    }
+    decision = mxfp4_static_dispatch.lookup(
+        phase,
+        op_class,
+        a_fp4,
+        w_fp4,
+        scale_a,
+        scale_w,
+        layout_flags=flags,
+    )
+    mxfp4_static_dispatch.record(decision, phase, op_class, a_fp4, w_fp4)
+
+    if decision.config is not None and not b_shuffled:
+        try:
+            return _gemm_mxfp4_flydsl(
+                decision.config, a_fp4, w_fp4, scale_a, scale_w
+            )
+        except Exception as exc:
+            # A table entry that cannot execute is a fallback, not a crash.
+            _logger.warning(
+                "MXFP4 static dispatch: config %s failed for %s (%s); plain Triton",
+                decision.config,
+                (a_fp4.shape[0], w_fp4.shape[0], a_fp4.shape[1] * 2),
+                exc,
+            )
+            mxfp4_static_dispatch.record(
+                mxfp4_static_dispatch.Decision(
+                    None,
+                    "plain",
+                    "flydsl_run_failed",
+                    None,
+                    decision.signature_key,
+                    decision.bucket_level,
+                ),
+                phase,
+                op_class,
+                a_fp4,
+                w_fp4,
+            )
+    elif b_shuffled:
+        # Row-major plain Triton is not a correct consumer for shuffled B, and
+        # the static table has no shuffled-B entries.  Refuse instead of letting
+        # another backend silently handle the dispatch.
+        raise AssertionError(
+            "MXFP4 static dispatch: B operand is pre-shuffled but the static "
+            "table has no shuffled-B entry; keep LUMEN_MXFP4_PRESHUFFLE=0 or "
+            "add a validated table entry"
+        )
+
+    return _gemm_mxfp4_aiter(a_fp4, w_fp4, scale_a, scale_w)
+
+
+def gemm_mxfp4_dispatch(a_fp4, w_fp4, scale_a, scale_w, *, phase=None, op_class=None):
     """MXFP4 GEMM with explicit ASM/FlyDSL/Triton dispatch and BF16 fallback."""
+    if mxfp4_static_dispatch.ENABLED:
+        return _mxfp4_static_dispatch_gemm(
+            a_fp4, w_fp4, scale_a, scale_w, phase, op_class
+        )
     # A quantizer only stores the B operand pre-shuffled for a consumer that reads
     # that order, so the row-major kernels are not a legal fallback here -- they
     # would read the permuted bytes as if they were in place.
@@ -2097,7 +2236,17 @@ def gemm_bf16(a, w, bias=None):
     return try_backends(backends, op_name="gemm_bf16")
 
 
-def dispatch_gemm(a, w, scale_a=None, scale_w=None, scaling_type="none", bias=None):
+def dispatch_gemm(
+    a,
+    w,
+    scale_a=None,
+    scale_w=None,
+    scaling_type="none",
+    bias=None,
+    *,
+    phase=None,
+    op_class=None,
+):
     """Route GEMM to the appropriate AITER backend based on scaling_type.
 
     All kernels compute ``Y = A @ W^T`` (TN layout).  ``w`` must have
@@ -2106,10 +2255,8 @@ def dispatch_gemm(a, w, scale_a=None, scale_w=None, scaling_type="none", bias=No
     For backward dgrad, pass ``weight.t().contiguous()`` as ``w`` so that
     ``A @ W^T = grad @ weight``.
 
-    ``a`` and ``w`` may each be a plain :class:`torch.Tensor` or an
-    :class:`~lumen.quantize.descriptor.FP8Descriptor`.  When an argument
-    is a descriptor, its ``.data`` and ``.scale`` fields are unpacked
-    automatically, overriding the corresponding ``scale_*`` parameter.
+    ``phase`` / ``op_class`` are only used by the optional static MXFP4
+    dispatch table to identify the call site; they never change the math.
 
     Args:
         a: Activation / LHS tensor ``(M, K)``, or :class:`FP8Descriptor`.
@@ -2118,6 +2265,8 @@ def dispatch_gemm(a, w, scale_a=None, scale_w=None, scaling_type="none", bias=No
         scale_w: Weight scale (ignored for that side if ``w`` is a descriptor).
         scaling_type: One of the 6 supported modes.
         bias: Optional bias.
+        phase: ``"fwd"``/``"dgrad"``/``"wgrad"`` for static MXFP4 dispatch.
+        op_class: Layer class (e.g. ``"qkv.weight"``) for static MXFP4 dispatch.
 
     Returns:
         Output tensor ``(M, N)``.
@@ -2164,7 +2313,9 @@ def dispatch_gemm(a, w, scale_a=None, scale_w=None, scaling_type="none", bias=No
     elif scaling_type == "mxfp8":
         out = gemm_mxfp8(a, w, scale_a, scale_w)
     elif scaling_type == "mxfp4":
-        out = gemm_mxfp4_dispatch(a, w, scale_a, scale_w)
+        out = gemm_mxfp4_dispatch(
+            a, w, scale_a, scale_w, phase=phase, op_class=op_class
+        )
     else:
         raise ValueError(f"Unknown scaling_type={scaling_type!r}")
 
@@ -2233,6 +2384,12 @@ def _mxfp4_forward_core(
     weight_for_hadamard: Optional[torch.Tensor] = None,
 ) -> torch.Tensor:
     """Run MXFP4 forward and save only compact operands needed by backward."""
+    if os.environ.get("LUMEN_A8W4") == "1":
+        from lumen.ops.quantize.a8w4 import forward_core as a8w4_forward_core
+        return a8w4_forward_core(
+            ctx, input, weight_desc,
+            n_out=n_out, k_in=k_in, needs_wgrad=needs_wgrad,
+        )
     input_2d = _to_2d(input)
     if input_2d.shape[1] != k_in:
         raise ValueError(
@@ -2270,7 +2427,13 @@ def _mxfp4_forward_core(
         wgrad_fp4 = wgrad_scale = None
         wgrad_shuffled = False
 
-    output = dispatch_gemm(input_desc, weight_desc, scaling_type="mxfp4")
+    output = dispatch_gemm(
+        input_desc,
+        weight_desc,
+        scaling_type="mxfp4",
+        phase="fwd",
+        op_class=tensor_id,
+    )
     output = output.view(*input.shape[:-1], n_out)
 
     wt_cached = getattr(weight_desc.data, "_mxfp4_wt_cached", None)
@@ -2329,12 +2492,16 @@ def _mxfp4_forward_core(
     ctx.mxfp4_n_out = n_out
     ctx.mxfp4_k_in = k_in
     ctx.mxfp4_needs_wgrad = needs_wgrad
+    ctx.mxfp4_tensor_id = tensor_id
     ctx.input_shape = input.shape
     return output
 
 
 def _mxfp4_backward_core(ctx, grad_output: torch.Tensor):
     """Return MXFP4 dgrad and a callable that computes the combined wgrad."""
+    if getattr(ctx, "a8w4", False):
+        from lumen.ops.quantize.a8w4 import backward_core
+        return backward_core(ctx, grad_output)
     wgrad_activation = None
     dgrad_hadamard = getattr(ctx, "mxfp4_dgrad_hadamard", False)
     weight_had_data = weight_had_scale = None
@@ -2379,6 +2546,7 @@ def _mxfp4_backward_core(ctx, grad_output: torch.Tensor):
     m, grad_n = grad_flat.shape
     n_out = ctx.mxfp4_n_out
     k_in = ctx.mxfp4_k_in
+    tensor_id = getattr(ctx, "mxfp4_tensor_id", "unknown")
     if grad_n != n_out:
         raise ValueError(
             f"MXFP4 grad N mismatch: expected {n_out}, got {grad_n}"
@@ -2466,10 +2634,17 @@ def _mxfp4_backward_core(ctx, grad_output: torch.Tensor):
                     weight_had_data,
                     grad_had_scale,
                     weight_had_scale,
+                    phase="dgrad",
+                    op_class=tensor_id,
                 )
             else:
                 grad_input = gemm_mxfp4_dispatch(
-                    grad_fp4, weight_data, grad_scale, weight_scale,
+                    grad_fp4,
+                    weight_data,
+                    grad_scale,
+                    weight_scale,
+                    phase="dgrad",
+                    op_class=tensor_id,
                 )
 
             if wgrad_activation is not None:
@@ -2512,6 +2687,8 @@ def _mxfp4_backward_core(ctx, grad_output: torch.Tensor):
                     input_t_fp4,
                     grad_t_scale,
                     input_t_scale,
+                    phase="wgrad",
+                    op_class=tensor_id,
                 )
 
         except (AssertionError, RuntimeError) as error:
