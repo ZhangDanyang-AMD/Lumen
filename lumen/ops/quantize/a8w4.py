@@ -115,9 +115,25 @@ def _quant_act_fp8(x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     return _quant_fp8(x, backend="gluon")
 
 
-def _quant_act_fp4(x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+def _quant_act_fp4(
+    x: torch.Tensor,
+    use_sr: bool = False,
+    philox_seed: int | None = None,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """MXFP4 E2M1 1×32 per-row.
+
+    use_sr=True: stochastic rounding, mirrors Lumen pretraining
+    convert_to_mxfp4(axis=-1, use_sr=True) for the gradient operand.
+    Falls back to deterministic rounding if gfx950 or seed unavailable.
+    """
     _probe_a8w4()
-    return _quant_fp4(x.to(torch.bfloat16).contiguous())
+    xc = x.to(torch.bfloat16).contiguous()
+    if use_sr and philox_seed is not None:
+        try:
+            return _quant_fp4(xc, use_sr=True, philox_seed=philox_seed)
+        except Exception:  # noqa: BLE001
+            pass
+    return _quant_fp4(xc)
 
 
 # ── weight transpose (for dgrad, cached per optimizer step) ───────────────────
@@ -264,7 +280,14 @@ def backward_core(
     if needs_wgrad:
 
         def compute_wgrad():
-            dYt_fp4, dYt_scales = _quant_act_fp4(dY_2d.T.contiguous())  # [N, M//2]
+            import random
+            # grad side: SR (mirrors Lumen pretraining convert_to_mxfp4 use_sr=True)
+            # input side: deterministic (use_sr=False)
+            dYt_fp4, dYt_scales = _quant_act_fp4(
+                dY_2d.T.contiguous(),
+                use_sr=True,
+                philox_seed=random.randint(0, 2**31 - 1),
+            )  # [N, M//2]
             xt_fp4, xt_scales = _quant_act_fp4(x_2d.T.contiguous())  # [K, M//2]
             return _gemm_a4w4(
                 dYt_fp4, xt_fp4, dYt_scales, xt_scales, dtype=torch.bfloat16
