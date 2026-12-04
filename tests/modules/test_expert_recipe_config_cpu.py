@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import sys
 import types
 from pathlib import Path
@@ -145,3 +146,23 @@ def test_post_init_rejects_invalid_pairs():
         LumenConfig(expert_recipe="a4w4")
     with pytest.raises(ValueError, match="not one of"):
         LumenConfig(attn_linear_recipe="fp8")
+
+
+@pytest.mark.parametrize(
+    "kwargs,bf16_half",
+    [
+        ({"attn_linear_recipe": "a4w4"}, "experts"),
+        ({"sonic_moe": True, "expert_recipe": "a4w4"}, "attention"),
+    ],
+)
+def test_post_init_warns_when_only_one_half_is_quantized(caplog, kwargs, bf16_half):
+    with caplog.at_level(logging.INFO, logger="lumen.config"):
+        LumenConfig(**kwargs)
+    assert f"{bf16_half} stay BF16" in caplog.text
+
+
+def test_post_init_is_quiet_when_both_halves_agree(caplog):
+    with caplog.at_level(logging.INFO, logger="lumen.config"):
+        LumenConfig(sonic_moe=True, expert_recipe="a4w4", attn_linear_recipe="a4w4")
+        LumenConfig()
+    assert "stay BF16" not in caplog.text

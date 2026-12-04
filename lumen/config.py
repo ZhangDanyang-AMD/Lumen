@@ -234,6 +234,15 @@ class LumenConfig:
                 f"attn_linear_recipe={self.attn_linear_recipe!r} is not one of "
                 f"{ATTN_LINEAR_RECIPES}"
             )
+        # Quantizing one half only is allowed, but setting a single recipe and
+        # expecting both is the easy mistake, so say which half stayed BF16.
+        if (self.attn_linear_recipe != "bf16") != (self.expert_recipe != "bf16"):
+            bf16_half = "experts" if self.expert_recipe == "bf16" else "attention"
+            _rank0_print(
+                f"> WARNING: mixed precision: attn_linear_recipe="
+                f"{self.attn_linear_recipe!r}, expert_recipe={self.expert_recipe!r}; "
+                f"{bf16_half} stay BF16"
+            )
 
     # -----------------------------------------------------------------------
     # Derived properties
