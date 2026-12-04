@@ -80,6 +80,36 @@ def test_explicit_bf16_fallback_logs_and_has_distinct_dispatch_label(
     assert calls == ["moe_pre_routed_a4w4:explicit_bf16_wgrad"]
 
 
+def test_explicit_bf16_fallback_keeps_main_grad_accumulation(op, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        op,
+        "_probe_aiter_pre_routed_a4w4_bf16_main_grad",
+        lambda: lambda *a, **kw: calls.append((a, kw)) or "bf16-direct",
+    )
+    legacy = []
+    monkeypatch.setattr(
+        op, "_probe_aiter_pre_routed_a4w4", lambda: lambda *a: legacy.append(a)
+    )
+    buffers = (object(), object())
+    assert (
+        op.pre_routed_a4w4(
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            wgrad_mode="mxfp4",
+            wgrad_fallback="bf16",
+            main_grads=buffers,
+        )
+        == "bf16-direct"
+    )
+    assert calls == [((1, 2, 3, 4, 5, 6), {"main_grads": buffers})]
+    assert legacy == []
+
+
 def test_native_forwards_main_grad_buffers_and_distinct_label(op, monkeypatch):
     calls = []
 

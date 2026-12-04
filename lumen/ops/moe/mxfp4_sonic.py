@@ -155,6 +155,12 @@ def pre_routed_a4w4(
             "native MXFP4 Wgrad (%s) unavailable; explicit fallback to BF16 Wgrad",
             wgrad_backend,
         )
+        if main_grads is not None:
+            # Keep accumulating into the caller's buffers; the six-argument API
+            # would route the gradient to .grad, which Megatron never reads.
+            return pre_routed_a4w4(
+                x, scores, counts, w1, w2, packed, main_grads=main_grads
+            )
         operation, name = _resolve("a4w4")
         return _run(
             operation, name + ":explicit_bf16_wgrad", x, scores, counts, w1, w2, packed
