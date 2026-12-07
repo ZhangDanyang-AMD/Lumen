@@ -26,7 +26,6 @@ from examples.qwen3.train_qwen3_fsdp import (
     parse_args,
 )
 
-
 _BASE = [
     "--model-name-or-path",
     "Qwen/Qwen3-8B",
@@ -46,10 +45,7 @@ def _fake_torchrun_env(tmp_path):
     )
     fake_torchrun.chmod(0o755)
 
-    launcher = (
-        Path(__file__).resolve().parents[2]
-        / "examples/qwen3/run_qwen3_fsdp_mxfp4_pretrain.sh"
-    )
+    launcher = Path(__file__).resolve().parents[2] / "examples/qwen3/run_qwen3_fsdp_mxfp4_pretrain.sh"
     env = os.environ.copy()
     env.update(
         MODEL_PATH=str(tmp_path / "model"),
@@ -68,9 +64,7 @@ def _fake_torchrun_env(tmp_path):
     ("mxfp4_comm", "expect_compressed_comm"),
     [(None, False), ("1", True)],
 )
-def test_mxfp4_launcher_comm_compression_is_opt_in(
-    tmp_path, mxfp4_comm, expect_compressed_comm
-):
+def test_mxfp4_launcher_comm_compression_is_opt_in(tmp_path, mxfp4_comm, expect_compressed_comm):
     env, launcher = _fake_torchrun_env(tmp_path)
     if mxfp4_comm is None:
         env.pop("MXFP4_COMM", None)
@@ -100,9 +94,7 @@ def test_mxfp4_launcher_comm_compression_is_opt_in(
         ("1", "1", False, True),
     ],
 )
-def test_launcher_retains_accumulated_params_only_when_accumulating(
-    tmp_path, retain, gbs, expect_flag, expect_warning
-):
+def test_launcher_retains_accumulated_params_only_when_accumulating(tmp_path, retain, gbs, expect_flag, expect_warning):
     env, launcher = _fake_torchrun_env(tmp_path)
     env["GBS"] = gbs
     env["MBS"] = "1"
@@ -112,9 +104,7 @@ def test_launcher_retains_accumulated_params_only_when_accumulating(
     else:
         env["RETAIN_ACCUM_PARAMS"] = retain
 
-    result = subprocess.run(
-        ["bash", str(launcher)], env=env, text=True, capture_output=True, check=False
-    )
+    result = subprocess.run(["bash", str(launcher)], env=env, text=True, capture_output=True, check=False)
 
     assert result.returncode == 0, result.stderr
     args = result.stdout.splitlines()
@@ -231,9 +221,7 @@ def test_fsdp2_retention_restores_shard_grad_op_policy():
     child = MagicMock()
     model.modules.return_value = [model, child]
 
-    _set_fsdp2_accumulation_state(
-        model, final_micro=True, retain_params=True, reshard_after_forward=False
-    )
+    _set_fsdp2_accumulation_state(model, final_micro=True, retain_params=True, reshard_after_forward=False)
 
     # shard_grad_op never reshards after forward; retention must not turn that
     # into full_shard behaviour on the final micro-batch.
@@ -244,9 +232,7 @@ def test_fsdp2_accumulation_leaves_lifetime_untouched_by_default():
     model = MagicMock()
     model.modules.return_value = [model, MagicMock()]
 
-    _set_fsdp2_accumulation_state(
-        model, final_micro=False, retain_params=False, reshard_after_forward=True
-    )
+    _set_fsdp2_accumulation_state(model, final_micro=False, retain_params=False, reshard_after_forward=True)
 
     model.set_requires_gradient_sync.assert_called_once_with(False, recurse=True)
     model.set_reshard_after_backward.assert_not_called()
@@ -256,9 +242,7 @@ def test_fsdp2_retain_accumulated_params_requires_fsdp2():
     with pytest.raises(ValueError, match="requires --fsdp-version 2"):
         parse_args(_BASE + ["--fsdp-retain-accumulated-params"])
 
-    args = parse_args(
-        _BASE + ["--fsdp-version", "2", "--fsdp-retain-accumulated-params"]
-    )
+    args = parse_args(_BASE + ["--fsdp-version", "2", "--fsdp-retain-accumulated-params"])
     assert args.fsdp_retain_accumulated_params is True
 
 
@@ -275,9 +259,7 @@ def test_fsdp2_retain_accumulated_params_requires_fsdp2():
         (36, 1, [0]),
     ],
 )
-def test_select_recompute_layers_spreads_across_depth(
-    num_layers, requested, expected
-):
+def test_select_recompute_layers_spreads_across_depth(num_layers, requested, expected):
     assert _select_recompute_layers(num_layers, requested) == expected
 
 
@@ -297,9 +279,7 @@ class _CountingLayer(_GRAD_CKPT_LAYER):
 class _CountingStack(torch.nn.Module):
     def __init__(self, dim, depth, counter):
         super().__init__()
-        self.layers = torch.nn.ModuleList(
-            _CountingLayer(dim, counter) for _ in range(depth)
-        )
+        self.layers = torch.nn.ModuleList(_CountingLayer(dim, counter) for _ in range(depth))
 
     def forward(self, x):
         for layer in self.layers:
@@ -315,9 +295,7 @@ def _run_counting_stack(requested, depth=4, dim=8):
     model.train()
     for layer in model.layers:
         layer.gradient_checkpointing = True
-        layer._gradient_checkpointing_func = partial(
-            torch.utils.checkpoint.checkpoint, use_reentrant=False
-        )
+        layer._gradient_checkpointing_func = partial(torch.utils.checkpoint.checkpoint, use_reentrant=False)
     if requested is not None:
         _apply_selective_grad_checkpointing(model, requested)
 
@@ -360,9 +338,7 @@ def test_selective_recompute_requires_a_transformer_layer_list():
 
 def test_grad_checkpoint_layers_conflicts_with_disabled_checkpointing():
     with pytest.raises(ValueError, match="--no-grad-checkpointing"):
-        parse_args(
-            _BASE + ["--no-grad-checkpointing", "--grad-checkpoint-layers", "9"]
-        )
+        parse_args(_BASE + ["--no-grad-checkpointing", "--grad-checkpoint-layers", "9"])
 
     with pytest.raises(ValueError, match=">= 0"):
         parse_args(_BASE + ["--grad-checkpoint-layers", "-2"])
@@ -491,12 +467,20 @@ def test_pretrain_dataset_tokenization_is_sharded_by_input_line(tmp_path):
     )
 
     rank0 = PretrainTextDataset(
-        str(data_path), seq_length=1, tokenizer=tokenizer,
-        is_hf_tokenizer=True, rank=0, world_size=2,
+        str(data_path),
+        seq_length=1,
+        tokenizer=tokenizer,
+        is_hf_tokenizer=True,
+        rank=0,
+        world_size=2,
     )
     rank1 = PretrainTextDataset(
-        str(data_path), seq_length=1, tokenizer=tokenizer,
-        is_hf_tokenizer=True, rank=1, world_size=2,
+        str(data_path),
+        seq_length=1,
+        tokenizer=tokenizer,
+        is_hf_tokenizer=True,
+        rank=1,
+        world_size=2,
     )
 
     assert [rank0[i]["input_ids"].item() for i in range(len(rank0))] == [1, 3]
@@ -517,8 +501,11 @@ def test_pretrain_dataset_stops_reading_once_sample_budget_is_met(tmp_path):
     tokenizer = SimpleNamespace(eos_token_id=0, encode=encode)
 
     ds = PretrainTextDataset(
-        str(data_path), seq_length=1, tokenizer=tokenizer,
-        is_hf_tokenizer=True, max_samples=2,
+        str(data_path),
+        seq_length=1,
+        tokenizer=tokenizer,
+        is_hf_tokenizer=True,
+        max_samples=2,
     )
 
     assert len(ds) == 2

@@ -15,19 +15,13 @@ _CUDA = pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required"
 
 def source():
     module = nn.Module()
-    module.config = SimpleNamespace(
-        gated_linear_unit=True, add_bias_linear=False, expert_tensor_parallel_size=1
-    )
+    module.config = SimpleNamespace(gated_linear_unit=True, add_bias_linear=False, expert_tensor_parallel_size=1)
     module.num_local_experts = 4
     module.local_experts = nn.ModuleList()
     for _ in range(4):
         expert = nn.Module()
-        expert.linear_fc1 = nn.Linear(
-            128, 128, bias=False, device="cuda", dtype=torch.bfloat16
-        )
-        expert.linear_fc2 = nn.Linear(
-            64, 128, bias=False, device="cuda", dtype=torch.bfloat16
-        )
+        expert.linear_fc1 = nn.Linear(128, 128, bias=False, device="cuda", dtype=torch.bfloat16)
+        expert.linear_fc2 = nn.Linear(64, 128, bias=False, device="cuda", dtype=torch.bfloat16)
         module.local_experts.append(expert)
     return module
 
@@ -45,9 +39,7 @@ def mb(counts, seed):
     gen = torch.Generator(device="cuda").manual_seed(seed)
     rows = sum(counts)
     return (
-        (torch.randn(rows, 128, device="cuda", generator=gen) * 0.1)
-        .bfloat16()
-        .requires_grad_(),
+        (torch.randn(rows, 128, device="cuda", generator=gen) * 0.1).bfloat16().requires_grad_(),
         torch.rand(rows, device="cuda", generator=gen).requires_grad_(),
         (torch.randn(rows, 128, device="cuda", generator=gen) * 0.01).bfloat16(),
         torch.tensor(counts, dtype=torch.int32),

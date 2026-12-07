@@ -39,9 +39,7 @@ def _expert_weights(
         fc2 = [expert.linear_fc2.weight for expert in local_experts]
         return fc1, fc2
 
-    raise TypeError(
-        f"Unsupported Megatron expert implementation: {type(experts).__name__}"
-    )
+    raise TypeError(f"Unsupported Megatron expert implementation: {type(experts).__name__}")
 
 
 def _pop_expert_weights(
@@ -51,15 +49,9 @@ def _pop_expert_weights(
     count: int,
 ) -> list[torch.Tensor] | None:
     """Remove and return per-expert checkpoint tensors for one linear layer."""
-    sequential_keys = [
-        f"{prefix}local_experts.{index}.{stem}.weight" for index in range(count)
-    ]
+    sequential_keys = [f"{prefix}local_experts.{index}.{stem}.weight" for index in range(count)]
     grouped_keys = [f"{prefix}{stem}.weight{index}" for index in range(count)]
-    keys = (
-        sequential_keys
-        if all(key in state_dict for key in sequential_keys)
-        else grouped_keys
-    )
+    keys = sequential_keys if all(key in state_dict for key in sequential_keys) else grouped_keys
     if not all(key in state_dict for key in keys):
         return None
 
@@ -101,9 +93,7 @@ def _stacked_expert_factory(
     @torch.no_grad()
     def build_fn(key, data, factory_replica_id, flattened_range):
         if flattened_range is not None:
-            raise ValueError(
-                "Flattened optimizer ranges are not supported for SonicMoE"
-            )
+            raise ValueError("Flattened optimizer ranges are not supported for SonicMoE")
         shards = []
         for local_index in range(num_local_experts):
             global_index = global_indices[local_index]
@@ -124,9 +114,7 @@ def _stacked_expert_factory(
                 gate, up = torch.chunk(expert_tensor, 2, dim=0)
                 for part, value in enumerate((gate, up)):
                     part_key = (
-                        f"{checkpoint_key}_{'w' if part == 0 else 'v'}"
-                        if singleton_local_shards
-                        else checkpoint_key
+                        f"{checkpoint_key}_{'w' if part == 0 else 'v'}" if singleton_local_shards else checkpoint_key
                     )
                     shards.append(
                         ShardedTensor.from_rank_offsets(
@@ -152,10 +140,7 @@ def _stacked_expert_factory(
 
     def merge_fn(loaded):
         if split_swiglu:
-            experts = [
-                torch.cat((loaded[index], loaded[index + 1]), dim=0)
-                for index in range(0, len(loaded), 2)
-            ]
+            experts = [torch.cat((loaded[index], loaded[index + 1]), dim=0) for index in range(0, len(loaded), 2)]
         else:
             experts = list(loaded)
         if on_merge is not None:
@@ -196,30 +181,16 @@ class SonicMoEExperts(nn.Module):
             )
 
         if getattr(self.config, "add_bias_linear", False):
-            raise ValueError(
-                "SonicMoE integration currently requires --disable-bias-linear"
-            )
+            raise ValueError("SonicMoE integration currently requires --disable-bias-linear")
         if not getattr(self.config, "gated_linear_unit", False):
-            raise ValueError(
-                "SonicMoE integration currently requires a gated activation (SwiGLU)"
-            )
+            raise ValueError("SonicMoE integration currently requires a gated activation (SwiGLU)")
         expert_tp = getattr(self.config, "expert_tensor_parallel_size", 1)
         if expert_tp != 1:
-            raise ValueError(
-                "SonicMoE integration currently requires expert tensor parallel size 1"
-            )
+            raise ValueError("SonicMoE integration currently requires expert tensor parallel size 1")
 
         fc1, fc2 = _expert_weights(experts)
-        self.w1 = nn.Parameter(
-            torch.stack([weight.detach() for weight in fc1], dim=0)
-            .transpose(1, 2)
-            .contiguous()
-        )
-        self.w2 = nn.Parameter(
-            torch.stack([weight.detach() for weight in fc2], dim=0)
-            .transpose(1, 2)
-            .contiguous()
-        )
+        self.w1 = nn.Parameter(torch.stack([weight.detach() for weight in fc1], dim=0).transpose(1, 2).contiguous())
+        self.w2 = nn.Parameter(torch.stack([weight.detach() for weight in fc2], dim=0).transpose(1, 2).contiguous())
         for parameter in self.parameters():
             parameter.allreduce = False
         # Global physical slot -> logical expert; None keeps Megatron's contiguous slots.
@@ -267,9 +238,7 @@ class SonicMoEExperts(nn.Module):
             if os.environ.get("R80_DUAL_WEIGHT_PACK", "1") == "1":
                 if not _DUAL_PACK_NOTICE["logged"]:
                     _DUAL_PACK_NOTICE["logged"] = True
-                    logger.info(
-                        "R80_DUAL_WEIGHT_PACK=1: using AITER dual-orientation weight pack"
-                    )
+                    logger.info("R80_DUAL_WEIGHT_PACK=1: using AITER dual-orientation weight pack")
                 self._packed_weights = pack_pre_routed_weights_dual(self.w1, self.w2)
             else:
                 self._packed_weights = pack_pre_routed_weights(self.w1, self.w2)
@@ -303,12 +272,8 @@ class SonicMoEExperts(nn.Module):
         its expert weights; loading reorders them into this layout when they differ.
         """
         ep_rank, ep_size = self._ep_rank_size()
-        if len(layout) != ep_size * self.num_local_experts or sorted(layout) != list(
-            range(len(layout))
-        ):
-            raise ValueError(
-                f"expert layout must permute {ep_size} x {self.num_local_experts} experts"
-            )
+        if len(layout) != ep_size * self.num_local_experts or sorted(layout) != list(range(len(layout))):
+            raise ValueError(f"expert layout must permute {ep_size} x {self.num_local_experts} experts")
         self._expert_layout = list(layout)
         self.register_buffer(
             "expert_layout",
@@ -389,21 +354,13 @@ class SonicMoEExperts(nn.Module):
         w1_key = f"{prefix}w1"
         w2_key = f"{prefix}w2"
         if w1_key not in state_dict:
-            weights = _pop_expert_weights(
-                state_dict, prefix, "linear_fc1", self.num_local_experts
-            )
+            weights = _pop_expert_weights(state_dict, prefix, "linear_fc1", self.num_local_experts)
             if weights is not None:
-                state_dict[w1_key] = (
-                    torch.stack(weights, dim=0).transpose(1, 2).contiguous()
-                )
+                state_dict[w1_key] = torch.stack(weights, dim=0).transpose(1, 2).contiguous()
         if w2_key not in state_dict:
-            weights = _pop_expert_weights(
-                state_dict, prefix, "linear_fc2", self.num_local_experts
-            )
+            weights = _pop_expert_weights(state_dict, prefix, "linear_fc2", self.num_local_experts)
             if weights is not None:
-                state_dict[w2_key] = (
-                    torch.stack(weights, dim=0).transpose(1, 2).contiguous()
-                )
+                state_dict[w2_key] = torch.stack(weights, dim=0).transpose(1, 2).contiguous()
         for key, parameter in ((w1_key, self.w1), (w2_key, self.w2)):
             value = state_dict.get(key)
             if value is not None and value.shape != parameter.shape:
@@ -486,10 +443,7 @@ class SonicMoEExperts(nn.Module):
                 if isinstance(tokens_per_expert, torch.Tensor)
                 else torch.as_tensor(tokens_per_expert, dtype=torch.int32)
             )
-            native_wgrad = (
-                self.precision_recipe == "a4w4"
-                and os.environ.get("SONIC_MOE_MXFP4_WGRAD", "0") == "1"
-            )
+            native_wgrad = self.precision_recipe == "a4w4" and os.environ.get("SONIC_MOE_MXFP4_WGRAD", "0") == "1"
             bf16_main_grad = (
                 self.precision_recipe == "a4w4"
                 and not native_wgrad
@@ -498,42 +452,27 @@ class SonicMoEExperts(nn.Module):
             )
             main_grads = None
             if (native_wgrad or bf16_main_grad) and torch.is_grad_enabled():
-                buffers = tuple(
-                    getattr(p, "main_grad", None) for p in (self.w1, self.w2)
-                )
+                buffers = tuple(getattr(p, "main_grad", None) for p in (self.w1, self.w2))
                 if all(buffer is not None for buffer in buffers):
                     main_grads = buffers
                 elif any(buffer is not None for buffer in buffers):
-                    raise ValueError(
-                        "Sonic Wgrad requires both main_grad buffers or neither"
-                    )
+                    raise ValueError("Sonic Wgrad requires both main_grad buffers or neither")
             dgrad_sr = None
-            if (
-                os.environ.get("LUMEN_MXFP4_DGRAD_SR", "0") != "0"
-                and torch.is_grad_enabled()
-            ):
+            if os.environ.get("LUMEN_MXFP4_DGRAD_SR", "0") != "0" and torch.is_grad_enabled():
                 from lumen.utils import mxfp4_dgrad_sr
 
                 dgrad_sr = mxfp4_dgrad_sr.stream()
                 if self.precision_recipe != "a4w4":
-                    raise ValueError(
-                        "LUMEN_MXFP4_DGRAD_SR=1 requires the a4w4 expert recipe"
-                    )
+                    raise ValueError("LUMEN_MXFP4_DGRAD_SR=1 requires the a4w4 expert recipe")
                 if handoff is not None:
                     # The mapped path quantizes dH with the fused dual-layout kernel.
-                    raise ValueError(
-                        "LUMEN_MXFP4_DGRAD_SR=1 is not supported with the mapped MORI handoff"
-                    )
+                    raise ValueError("LUMEN_MXFP4_DGRAD_SR=1 is not supported with the mapped MORI handoff")
             common_kwargs = {
                 "wgrad_mode": "mxfp4" if native_wgrad else "bf16",
                 "main_grads": main_grads,
-                "wgrad_fallback": os.environ.get(
-                    "SONIC_MOE_MXFP4_WGRAD_FALLBACK", "error"
-                ),
+                "wgrad_fallback": os.environ.get("SONIC_MOE_MXFP4_WGRAD_FALLBACK", "error"),
                 "wgrad_backend": (
-                    os.environ.get("SONIC_MOE_MXFP4_WGRAD_BACKEND", "triton")
-                    if native_wgrad
-                    else "triton"
+                    os.environ.get("SONIC_MOE_MXFP4_WGRAD_BACKEND", "triton") if native_wgrad else "triton"
                 ),
             }
             if handoff is not None:
@@ -606,9 +545,7 @@ def _pack_before_count_sync(moe_layer: nn.Module) -> bool:
     return True
 
 
-def replace_megatron_moe_experts(
-    model: nn.Module, *, precision_recipe: str = "bf16"
-) -> int:
+def replace_megatron_moe_experts(model: nn.Module, *, precision_recipe: str = "bf16") -> int:
     """Replace Megatron ``MoELayer.experts`` with SonicMoE adapters.
 
     ``precision_recipe`` is written onto every adapter, including ones that were
@@ -619,9 +556,7 @@ def replace_megatron_moe_experts(
     from lumen.config import EXPERT_RECIPES
 
     if precision_recipe not in EXPERT_RECIPES:
-        raise ValueError(
-            f"precision_recipe={precision_recipe!r} is not one of {EXPERT_RECIPES}"
-        )
+        raise ValueError(f"precision_recipe={precision_recipe!r} is not one of {EXPERT_RECIPES}")
     replaced = 0
     updated = 0
     presync_pack = os.environ.get("LUMEN_MORI_PRESYNC_PACK", "1") != "0"

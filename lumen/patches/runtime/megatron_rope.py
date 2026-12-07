@@ -119,9 +119,7 @@ def _rope_apply(x, cos4, sin4, layout, backward=False):
         _get_aiter_rope_cached_fwd_lowlevel,
     )
 
-    low_level_fn = (
-        _get_aiter_rope_cached_bwd_lowlevel() if backward else _get_aiter_rope_cached_fwd_lowlevel()
-    )
+    low_level_fn = _get_aiter_rope_cached_bwd_lowlevel() if backward else _get_aiter_rope_cached_fwd_lowlevel()
     if layout == "sbhd":
         out = torch.empty(x.shape, dtype=x.dtype, device=x.device)
         low_level_fn(x, out, cos4, sin4, None, None, NEOX_STYLE, False, False, False, False)
@@ -161,13 +159,7 @@ class _FusedRoPE(torch.autograd.Function):
 
 
 def _apex_rope(t, freqs, interleaved, mscale):
-    if (
-        interleaved
-        or mscale != 1.0
-        or t.dim() != 4
-        or freqs.dim() != 4
-        or freqs.shape[0] != t.shape[0]
-    ):
+    if interleaved or mscale != 1.0 or t.dim() != 4 or freqs.dim() != 4 or freqs.shape[0] != t.shape[0]:
         return _fallback(t, freqs, interleaved, mscale)
     _state["calls"] += 1
     _state["sbhd"] += 1

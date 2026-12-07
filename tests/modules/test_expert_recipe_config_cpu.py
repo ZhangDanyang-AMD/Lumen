@@ -67,9 +67,7 @@ def _import_targets():
     try:
         import importlib.util
 
-        cfg_spec = importlib.util.spec_from_file_location(
-            "lumen.config", root / "config.py"
-        )
+        cfg_spec = importlib.util.spec_from_file_location("lumen.config", root / "config.py")
         cfg_mod = importlib.util.module_from_spec(cfg_spec)
         sys.modules["lumen.config"] = cfg_mod
         cfg_spec.loader.exec_module(cfg_mod)
@@ -102,9 +100,7 @@ class MoELayer(nn.Module):
     def __init__(self):
         super().__init__()
         src = nn.Module()
-        src.config = SimpleNamespace(
-            gated_linear_unit=True, add_bias_linear=False, expert_tensor_parallel_size=1
-        )
+        src.config = SimpleNamespace(gated_linear_unit=True, add_bias_linear=False, expert_tensor_parallel_size=1)
         src.num_local_experts = 1
         src.ep_group = None
         expert = nn.Module()
@@ -136,9 +132,7 @@ def test_patch_sonic_moe_writes_config_recipe():
     cfg = LumenConfig(sonic_moe=True, expert_recipe="a8w4")
     model = nn.Sequential(MoELayer())
     # quant_config is a read-only property, so it has to be patched on the class.
-    with mock.patch.object(
-        type(cfg), "quant_config", new_callable=mock.PropertyMock
-    ) as quant_config:
+    with mock.patch.object(type(cfg), "quant_config", new_callable=mock.PropertyMock) as quant_config:
         quant_config.return_value = SimpleNamespace(is_quantized=False)
         with mock.patch.dict("os.environ", {"LUMEN_MORI_PRESYNC_PACK": "0"}, clear=False):
             cfg._patch_sonic_moe(model)

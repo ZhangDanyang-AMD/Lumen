@@ -10,9 +10,7 @@ import torch.distributed as dist
 
 @pytest.fixture(autouse=True)
 def initialized_core(request):
-    if "mxfp4_moe" not in request.node.nodeid or request.node.nodeid.split("::", 1)[
-        0
-    ].endswith("_host.py"):
+    if "mxfp4_moe" not in request.node.nodeid or request.node.nodeid.split("::", 1)[0].endswith("_host.py"):
         yield
         return
     if os.environ.get("MXFP4_AUTHORIZED_RUNTIME") != "1":

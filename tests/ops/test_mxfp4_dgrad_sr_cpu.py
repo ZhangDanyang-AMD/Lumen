@@ -118,9 +118,7 @@ def test_dispatch_forwards_dgrad_sr_on_main_grad_path(op, monkeypatch):
         lambda: lambda *a, **k: calls.append(k) or "ok",
     )
     reserve = object()
-    op.pre_routed_quantized(
-        "a4w4", 1, 2, 3, 4, 5, 6, main_grads=("g1", "g2"), dgrad_sr=reserve
-    )
+    op.pre_routed_quantized("a4w4", 1, 2, 3, 4, 5, 6, main_grads=("g1", "g2"), dgrad_sr=reserve)
     assert calls == [{"main_grads": ("g1", "g2"), "dgrad_sr": reserve}]
 
 

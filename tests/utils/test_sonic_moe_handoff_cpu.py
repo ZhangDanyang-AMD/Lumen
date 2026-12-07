@@ -9,9 +9,7 @@ import pytest
 
 
 def _load_handoff_module():
-    path = (
-        Path(__file__).resolve().parents[2] / "lumen" / "utils" / "sonic_moe_handoff.py"
-    )
+    path = Path(__file__).resolve().parents[2] / "lumen" / "utils" / "sonic_moe_handoff.py"
     spec = importlib.util.spec_from_file_location("_test_sonic_moe_handoff", path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -59,9 +57,7 @@ def test_two_microbatches_use_distinct_handoffs():
         source, scores, counts, gather = _routing()
         with HANDOFF.mapped_handoff_scope(True):
             HANDOFF.publish_mapped_handoff(source, scores, counts, gather)
-            consumed.append(
-                HANDOFF.consume_mapped_handoff(source, scores, counts).source_tokens
-            )
+            consumed.append(HANDOFF.consume_mapped_handoff(source, scores, counts).source_tokens)
     assert consumed[0] is not consumed[1]
 
 
@@ -121,9 +117,7 @@ def test_double_consume_is_rejected():
     with HANDOFF.mapped_handoff_scope(True):
         HANDOFF.publish_mapped_handoff(source, scores, counts, gather)
         HANDOFF.consume_mapped_handoff(source, scores, counts)
-        with pytest.raises(
-            HANDOFF.MappedHandoffError, match="HANDOFF_ALREADY_CONSUMED"
-        ):
+        with pytest.raises(HANDOFF.MappedHandoffError, match="HANDOFF_ALREADY_CONSUMED"):
             HANDOFF.consume_mapped_handoff(source, scores, counts)
 
 

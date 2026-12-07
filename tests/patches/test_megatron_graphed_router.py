@@ -30,9 +30,17 @@ def _check():
     torch.cuda.set_device(0)
     parallel_state.initialize_model_parallel(1, 1)
     cfg = TransformerConfig(
-        num_layers=4, hidden_size=256, num_attention_heads=4, num_moe_experts=32,
-        moe_router_topk=4, moe_router_dtype="fp32", moe_router_load_balancing_type="aux_loss",
-        moe_aux_loss_coeff=1e-3, moe_ffn_hidden_size=128, add_bias_linear=False, bf16=True,
+        num_layers=4,
+        hidden_size=256,
+        num_attention_heads=4,
+        num_moe_experts=32,
+        moe_router_topk=4,
+        moe_router_dtype="fp32",
+        moe_router_load_balancing_type="aux_loss",
+        moe_aux_loss_coeff=1e-3,
+        moe_ffn_hidden_size=128,
+        add_bias_linear=False,
+        bf16=True,
         params_dtype=torch.bfloat16,
     )
     pgc = ProcessGroupCollection.use_mpu_process_groups()

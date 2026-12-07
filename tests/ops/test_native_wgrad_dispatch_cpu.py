@@ -30,14 +30,8 @@ def op(monkeypatch):
         *args, **{k: v for k, v in kwargs.items() if k != "op_name"}
     )
     monkeypatch.setitem(sys.modules, "lumen.ops.dispatch", dispatch)
-    root = Path(
-        os.environ.get(
-            "R81_LUMEN_SOURCE", str(Path(__file__).resolve().parents[2] / "lumen")
-        )
-    )
-    spec = importlib.util.spec_from_file_location(
-        "r81_test_mxfp4_sonic", root / "ops/moe/mxfp4_sonic.py"
-    )
+    root = Path(os.environ.get("R81_LUMEN_SOURCE", str(Path(__file__).resolve().parents[2] / "lumen")))
+    spec = importlib.util.spec_from_file_location("r81_test_mxfp4_sonic", root / "ops/moe/mxfp4_sonic.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -45,9 +39,7 @@ def op(monkeypatch):
 
 def test_default_uses_legacy_six_argument_api(op, monkeypatch):
     calls = []
-    monkeypatch.setattr(
-        op, "_probe_aiter_pre_routed_a4w4", lambda: lambda *a: calls.append(a) or "old"
-    )
+    monkeypatch.setattr(op, "_probe_aiter_pre_routed_a4w4", lambda: lambda *a: calls.append(a) or "old")
     assert op.pre_routed_a4w4(1, 2, 3, 4, 5, 6) == "old"
     assert calls == [(1, 2, 3, 4, 5, 6)]
 
@@ -57,13 +49,9 @@ def test_missing_native_capability_fails_closed(op):
         op.pre_routed_a4w4(1, 2, 3, 4, 5, wgrad_mode="mxfp4")
 
 
-def test_explicit_bf16_fallback_logs_and_has_distinct_dispatch_label(
-    op, monkeypatch, caplog
-):
+def test_explicit_bf16_fallback_logs_and_has_distinct_dispatch_label(op, monkeypatch, caplog):
     calls = []
-    monkeypatch.setattr(
-        op, "_probe_aiter_pre_routed_a4w4", lambda: lambda *a: "fallback"
-    )
+    monkeypatch.setattr(op, "_probe_aiter_pre_routed_a4w4", lambda: lambda *a: "fallback")
     original = op.try_backends
 
     def dispatch(backends, *args, **kwargs):
@@ -72,10 +60,7 @@ def test_explicit_bf16_fallback_logs_and_has_distinct_dispatch_label(
 
     monkeypatch.setattr(op, "try_backends", dispatch)
     with caplog.at_level(logging.WARNING):
-        assert (
-            op.pre_routed_a4w4(1, 2, 3, 4, 5, wgrad_mode="mxfp4", wgrad_fallback="bf16")
-            == "fallback"
-        )
+        assert op.pre_routed_a4w4(1, 2, 3, 4, 5, wgrad_mode="mxfp4", wgrad_fallback="bf16") == "fallback"
     assert "explicit fallback to BF16 Wgrad" in caplog.text
     assert calls == ["moe_pre_routed_a4w4:explicit_bf16_wgrad"]
 
@@ -88,9 +73,7 @@ def test_explicit_bf16_fallback_keeps_main_grad_accumulation(op, monkeypatch):
         lambda: lambda *a, **kw: calls.append((a, kw)) or "bf16-direct",
     )
     legacy = []
-    monkeypatch.setattr(
-        op, "_probe_aiter_pre_routed_a4w4", lambda: lambda *a: legacy.append(a)
-    )
+    monkeypatch.setattr(op, "_probe_aiter_pre_routed_a4w4", lambda: lambda *a: legacy.append(a))
     buffers = (object(), object())
     assert (
         op.pre_routed_a4w4(
@@ -127,12 +110,7 @@ def test_native_forwards_main_grad_buffers_and_distinct_label(op, monkeypatch):
 
     monkeypatch.setattr(op, "try_backends", dispatch)
     buffers = (object(), object())
-    assert (
-        op.pre_routed_quantized(
-            "a4w4", 1, 2, 3, 4, 5, 6, wgrad_mode="mxfp4", main_grads=buffers
-        )
-        == "native"
-    )
+    assert op.pre_routed_quantized("a4w4", 1, 2, 3, 4, 5, 6, wgrad_mode="mxfp4", main_grads=buffers) == "native"
     assert calls == [((1, 2, 3, 4, 5, 6), {"main_grads": buffers})]
     assert labels == ["moe_pre_routed_a4w4:native_wgrad"]
 
@@ -153,10 +131,7 @@ def test_bf16_wgrad_forwards_main_grad_buffers_and_distinct_label(op, monkeypatc
         return original(backends, *args, **kwargs)
 
     monkeypatch.setattr(op, "try_backends", dispatch)
-    assert (
-        op.pre_routed_a4w4(1, 2, 3, 4, 5, 6, main_grads=buffers)
-        == "bf16-direct"
-    )
+    assert op.pre_routed_a4w4(1, 2, 3, 4, 5, 6, main_grads=buffers) == "bf16-direct"
     assert calls == [((1, 2, 3, 4, 5, 6), {"main_grads": buffers})]
     assert labels == ["moe_pre_routed_a4w4:bf16_wgrad_main_grad"]
 
@@ -173,9 +148,7 @@ def test_native_runtime_failure_is_not_retried(op, monkeypatch):
         raise RuntimeError("partial write")
 
     monkeypatch.setattr(op, "_probe_aiter_pre_routed_a4w4_wgrad", lambda: fail)
-    monkeypatch.setattr(
-        op, "_probe_aiter_pre_routed_a4w4", lambda: lambda *a: fallback_calls.append(a)
-    )
+    monkeypatch.setattr(op, "_probe_aiter_pre_routed_a4w4", lambda: lambda *a: fallback_calls.append(a))
     with pytest.raises(RuntimeError, match="partial write"):
         op.pre_routed_a4w4(1, 2, 3, 4, 5, wgrad_mode="mxfp4", wgrad_fallback="bf16")
     assert fallback_calls == []
@@ -198,9 +171,7 @@ def test_invalid_contract_rejected_before_call(op, kwargs):
 
 def test_gluon_capability_missing_does_not_silently_use_triton(op, monkeypatch):
     called = []
-    monkeypatch.setattr(
-        op, "_probe_aiter_pre_routed_a4w4_wgrad", lambda: lambda *a: called.append(a)
-    )
+    monkeypatch.setattr(op, "_probe_aiter_pre_routed_a4w4_wgrad", lambda: lambda *a: called.append(a))
     with pytest.raises(RuntimeError, match="gluon"):
         op.pre_routed_a4w4(1, 2, 3, 4, 5, wgrad_mode="mxfp4", wgrad_backend="gluon")
     assert called == []
@@ -253,9 +224,7 @@ def test_gluon_failure_does_not_retry_other_backends(op, monkeypatch):
         "_probe_aiter_pre_routed_a4w4_wgrad",
         lambda: lambda *a: calls.append("triton"),
     )
-    monkeypatch.setattr(
-        op, "_probe_aiter_pre_routed_a4w4", lambda: lambda *a: calls.append("bf16")
-    )
+    monkeypatch.setattr(op, "_probe_aiter_pre_routed_a4w4", lambda: lambda *a: calls.append("bf16"))
     with pytest.raises(RuntimeError, match="partial Gluon"):
         op.pre_routed_a4w4(
             1,

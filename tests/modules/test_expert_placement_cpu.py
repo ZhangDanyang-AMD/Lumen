@@ -49,9 +49,7 @@ HIDDEN, FFN = 8, 4
 def _source(local, group=None, seed=0):
     gen = torch.Generator().manual_seed(seed)
     module = nn.Module()
-    module.config = SimpleNamespace(
-        gated_linear_unit=True, add_bias_linear=False, expert_tensor_parallel_size=1
-    )
+    module.config = SimpleNamespace(gated_linear_unit=True, add_bias_linear=False, expert_tensor_parallel_size=1)
     module.num_local_experts = local
     module.ep_group = group
     module.local_experts = nn.ModuleList()
@@ -191,9 +189,7 @@ def test_reload_of_the_same_state_dict_does_not_permute_twice():
 
 
 def test_layout_change_with_optimizer_state_is_refused(monkeypatch):
-    sys.modules["megatron.training"].get_args = lambda: SimpleNamespace(
-        finetune=False, no_load_optim=False
-    )
+    sys.modules["megatron.training"].get_args = lambda: SimpleNamespace(finetune=False, no_load_optim=False)
     model = _experts(4, [1, 0, 3, 2])
     with pytest.raises(RuntimeError, match="optimizer"):
         model.load_state_dict(_logical_state(4))

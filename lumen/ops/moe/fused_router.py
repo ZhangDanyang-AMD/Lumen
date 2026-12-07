@@ -112,15 +112,11 @@ def fused_topk(
     num_tokens = logits.shape[0]
     topk_weights = torch.empty(num_tokens, k, dtype=torch.float32, device=logits.device)
     topk_indices = torch.empty(num_tokens, k, dtype=torch.int32, device=logits.device)
-    token_expert_indices = torch.empty(
-        num_tokens, k, dtype=torch.int32, device=logits.device
-    )
+    token_expert_indices = torch.empty(num_tokens, k, dtype=torch.int32, device=logits.device)
     # AITER's 5th param is `need_renorm`: when True, softmax is applied
     # before top-k and weights are renormalized — same semantics as our
     # `softmax_first` flag.
-    topk_softmax(
-        topk_weights, topk_indices, token_expert_indices, logits.float(), softmax_first
-    )
+    topk_softmax(topk_weights, topk_indices, token_expert_indices, logits.float(), softmax_first)
     torch.cuda.synchronize()
     return topk_weights, topk_indices.to(torch.int64)
 
@@ -244,12 +240,8 @@ def fused_permute(
     max_num_m_blocks = int((max_num_tokens_padded + block_size - 1) // block_size)
 
     device = tokens.device
-    raw_sorted_ids = torch.empty(
-        max_num_tokens_padded, dtype=torch.int32, device=device
-    )
-    raw_sorted_weights = torch.empty(
-        max_num_tokens_padded, dtype=torch.float32, device=device
-    )
+    raw_sorted_ids = torch.empty(max_num_tokens_padded, dtype=torch.int32, device=device)
+    raw_sorted_weights = torch.empty(max_num_tokens_padded, dtype=torch.float32, device=device)
     sorted_expert_ids = torch.empty(max_num_m_blocks, dtype=torch.int32, device=device)
     num_valid_ids = torch.empty(2, dtype=torch.int32, device=device)
     moe_buf = torch.empty((num_tokens, hidden_size), dtype=tokens.dtype, device=device)
@@ -330,9 +322,7 @@ def fused_unpermute(
     unsorted = expert_output[unsort_order]
     input_3d = unsorted.reshape(num_tokens, k, hidden_size).contiguous()
 
-    output = torch.empty(
-        num_tokens, hidden_size, dtype=expert_output.dtype, device=expert_output.device
-    )
+    output = torch.empty(num_tokens, hidden_size, dtype=expert_output.dtype, device=expert_output.device)
     moe_sum(input_3d, output)
     torch.cuda.synchronize()
     return output
@@ -414,13 +404,9 @@ class LumenFusedTopkWithScoreFunction(torch.autograd.Function):
         if use_pre_softmax:
             logits_fp32 = logits.float()
             if _probe_aiter_softmax_topk():
-                scores, weights, topk_indices = _aiter_softmax_topk(
-                    logits_fp32, topk, True
-                )
+                scores, weights, topk_indices = _aiter_softmax_topk(logits_fp32, topk, True)
             else:
-                scores, weights, topk_indices = _pytorch_softmax_topk(
-                    logits_fp32, topk, True
-                )
+                scores, weights, topk_indices = _pytorch_softmax_topk(logits_fp32, topk, True)
             selected_scores = scores.gather(1, topk_indices.long())
             normalizer = selected_scores.sum(dim=-1, keepdim=True)
             if scaling_factor is not None:
@@ -487,9 +473,7 @@ class LumenFusedTopkWithScoreFunction(torch.autograd.Function):
             if ctx.scaling_factor is not None:
                 grad_weights = grad_weights * ctx.scaling_factor
             weights = selected_scores / normalizer
-            grad_selected = (
-                grad_weights - (grad_weights * weights).sum(dim=-1, keepdim=True)
-            ) / normalizer
+            grad_selected = (grad_weights - (grad_weights * weights).sum(dim=-1, keepdim=True)) / normalizer
             grad_scores = torch.zeros(
                 num_tokens,
                 num_experts,
@@ -543,9 +527,7 @@ class LumenFusedMoEAuxLoss(torch.autograd.Function):
             )
         else:
             grad_probs = (
-                tokens_per_expert.float()
-                .unsqueeze(0)
-                .expand(ctx.num_tokens, ctx.num_experts)
+                tokens_per_expert.float().unsqueeze(0).expand(ctx.num_tokens, ctx.num_experts)
                 * ctx.scale
                 * grad_aux_loss
             )
@@ -563,9 +545,7 @@ def fused_topk_with_score_function(
     expert_bias: Tensor | None,
 ) -> tuple[Tensor, Tensor]:
     if score_function != "softmax":
-        raise NotImplementedError(
-            f"score_function={score_function!r} not supported, only 'softmax'"
-        )
+        raise NotImplementedError(f"score_function={score_function!r} not supported, only 'softmax'")
     if num_groups and num_groups > 0:
         raise NotImplementedError("Group routing (num_groups > 0) not supported")
     if group_topk and group_topk > 0:
@@ -586,9 +566,7 @@ def fused_compute_score_for_moe_aux_loss(
     score_function: str,
 ) -> tuple[Tensor, Tensor]:
     if score_function != "softmax":
-        raise NotImplementedError(
-            f"score_function={score_function!r} not supported, only 'softmax'"
-        )
+        raise NotImplementedError(f"score_function={score_function!r} not supported, only 'softmax'")
     return LumenFusedComputeScoreForMoEAuxLoss.apply(logits, topk)
 
 

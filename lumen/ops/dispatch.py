@@ -559,19 +559,14 @@ def try_backends(
 
     if _IN_GRAPH_CAPTURE:
         raise RuntimeError(
-            f"{op_name}: no cached backend during CUDA graph capture. "
-            "Run warmup before graph capture."
+            f"{op_name}: no cached backend during CUDA graph capture. " "Run warmup before graph capture."
         )
 
     last_exc = None
     for i, (backend, fn) in enumerate(backends):
         try:
             result = fn(*args, **kwargs)
-            if (
-                torch.cuda.is_available()
-                and not _SKIP_BACKEND_SYNC
-                and not _IN_GRAPH_CAPTURE
-            ):
+            if torch.cuda.is_available() and not _SKIP_BACKEND_SYNC and not _IN_GRAPH_CAPTURE:
                 torch.cuda.synchronize()
 
             hit_count = _backend_cache.get(op_name + ":hits", 0) + 1
@@ -604,9 +599,7 @@ def try_backends(
             _backend_cache.pop(op_name + ":hits", None)
             _backend_cache.pop(op_name + ":prev", None)
             last_exc = exc
-    raise RuntimeError(
-        f"{op_name}: all AITER backends exhausted. Last error: {last_exc}"
-    ) from last_exc
+    raise RuntimeError(f"{op_name}: all AITER backends exhausted. Last error: {last_exc}") from last_exc
 
 
 def build_fallback_chain(
@@ -746,6 +739,4 @@ def _probe_aiter_gemm_afp4wfp4_linear():
 _probe_aiter_mxfp4_linear = _probe_aiter_gemm_afp4wfp4_linear
 
 
-_probe_aiter_pack_pre_routed_weights = _cached_aiter_attr(
-    _SONIC_MXFP4, "pack_pre_routed_weights"
-)
+_probe_aiter_pack_pre_routed_weights = _cached_aiter_attr(_SONIC_MXFP4, "pack_pre_routed_weights")

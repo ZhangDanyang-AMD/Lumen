@@ -71,9 +71,7 @@ def integration(monkeypatch):
     sys.modules["megatron.core.utils"].get_pg_rank = lambda _group: 0
 
     handoff_name = "lumen.utils.sonic_moe_handoff"
-    handoff_spec = importlib.util.spec_from_file_location(
-        handoff_name, ROOT / "lumen/utils/sonic_moe_handoff.py"
-    )
+    handoff_spec = importlib.util.spec_from_file_location(handoff_name, ROOT / "lumen/utils/sonic_moe_handoff.py")
     handoff = importlib.util.module_from_spec(handoff_spec)
     monkeypatch.setitem(sys.modules, handoff_name, handoff)
     handoff_spec.loader.exec_module(handoff)
@@ -87,9 +85,7 @@ def integration(monkeypatch):
     monkeypatch.setitem(sys.modules, ops.__name__, ops)
 
     sonic_name = "_test_sonic_moe_mapped"
-    sonic_spec = importlib.util.spec_from_file_location(
-        sonic_name, ROOT / "lumen/modules/sonic_moe.py"
-    )
+    sonic_spec = importlib.util.spec_from_file_location(sonic_name, ROOT / "lumen/modules/sonic_moe.py")
     sonic = importlib.util.module_from_spec(sonic_spec)
     monkeypatch.setitem(sys.modules, sonic_name, sonic)
     sonic_spec.loader.exec_module(sonic)

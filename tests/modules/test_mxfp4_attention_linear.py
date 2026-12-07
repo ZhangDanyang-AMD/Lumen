@@ -17,9 +17,7 @@ _E2M1 = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0)
 
 def _dequant(payload, scales):
     lut = torch.tensor(_E2M1 + tuple(-v for v in _E2M1), device=payload.device)
-    vals = torch.stack(
-        (lut[(payload & 0xF).long()], lut[(payload >> 4).long()]), dim=-1
-    ).reshape(payload.shape[0], -1)
+    vals = torch.stack((lut[(payload & 0xF).long()], lut[(payload >> 4).long()]), dim=-1).reshape(payload.shape[0], -1)
     return vals * torch.exp2(scales.float() - 127.0).repeat_interleave(32, dim=1)
 
 
@@ -34,9 +32,7 @@ class _MegatronLinear(nn.Module):
 
     def __init__(self, out_features, in_features):
         super().__init__()
-        self.weight = nn.Parameter(
-            (torch.randn(out_features, in_features, device="cuda") * 0.02).bfloat16()
-        )
+        self.weight = nn.Parameter((torch.randn(out_features, in_features, device="cuda") * 0.02).bfloat16())
         self.calls = 0
 
     def _forward_impl(self, input, weight, bias=None, **_kwargs):
@@ -110,9 +106,7 @@ def test_config_rejects_global_linear_quantization():
 def test_config_bf16_recipe_is_a_no_op():
     from lumen.config import LumenConfig
 
-    LumenConfig(lumen_linear=True, attn_linear_recipe="bf16")._patch_attention_linears(
-        nn.Module()
-    )
+    LumenConfig(lumen_linear=True, attn_linear_recipe="bf16")._patch_attention_linears(nn.Module())
 
 
 @_CUDA

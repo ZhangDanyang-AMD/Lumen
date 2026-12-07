@@ -67,10 +67,7 @@ class MappedHandoffV1:
             raise MappedHandoffError("ROUTING_ROW_MISMATCH")
         if sum(normalized_counts) != gather_map.shape[0]:
             raise MappedHandoffError("COUNT_SUM_MISMATCH")
-        if (
-            source_tokens.device != scores.device
-            or source_tokens.device != gather_map.device
-        ):
+        if source_tokens.device != scores.device or source_tokens.device != gather_map.device:
             raise MappedHandoffError("ROUTING_DEVICE_MISMATCH")
         return cls(
             source_tokens=source_tokens,
@@ -102,9 +99,7 @@ class _HandoffScope:
     consumed: bool = False
 
 
-_ACTIVE_SCOPE: ContextVar[_HandoffScope | None] = ContextVar(
-    "lumen_sonic_moe_mapped_handoff", default=None
-)
+_ACTIVE_SCOPE: ContextVar[_HandoffScope | None] = ContextVar("lumen_sonic_moe_mapped_handoff", default=None)
 
 
 def _current_scope() -> _HandoffScope | None:

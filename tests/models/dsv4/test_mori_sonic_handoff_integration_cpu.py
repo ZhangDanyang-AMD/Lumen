@@ -101,9 +101,7 @@ def mori(monkeypatch):
 
     MoriManager.__module__ = token_dispatcher.__name__
     token_dispatcher._MoriManager = MoriManager
-    fused_indices_to_multihot = mock.Mock(
-        return_value=(object(), FakeTensor((12, 8), "float32"))
-    )
+    fused_indices_to_multihot = mock.Mock(return_value=(object(), FakeTensor((12, 8), "float32")))
     token_dispatcher.fused_indices_to_multihot = fused_indices_to_multihot
 
     moe_layer = sys.modules["megatron.core.transformer.moe.moe_layer"]
@@ -154,9 +152,7 @@ def mori(monkeypatch):
     handoff.mapped_handoff_scope = scope
 
     name = "_test_real_mori_handoff"
-    spec = importlib.util.spec_from_file_location(
-        name, ROOT / "lumen/modules/mori_sonic_handoff.py"
-    )
+    spec = importlib.util.spec_from_file_location(name, ROOT / "lumen/modules/mori_sonic_handoff.py")
     module = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, name, module)
     spec.loader.exec_module(module)
@@ -187,9 +183,7 @@ def _manager(fixture):
     manager.dispatched_probs = object()
     manager._routing_handle = object()
     manager._raw_dispatched_probs = object()
-    manager._indices_to_multihot = mock.Mock(
-        return_value=(object(), FakeTensor((12, 8), "float32"))
-    )
+    manager._indices_to_multihot = mock.Mock(return_value=(object(), FakeTensor((12, 8), "float32")))
     manager._synced_tokens_per_expert = mock.Mock(return_value=Counts())
     return manager
 

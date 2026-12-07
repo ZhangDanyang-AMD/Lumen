@@ -1055,9 +1055,7 @@ class TestRegisterQuantOptimizerHooks:
 
         model, optimizer = self._model_and_optimizer()
         with mock.patch("lumen.quantize.register_mxfp4_weight_optimizer_hooks") as reg:
-            assert register_quant_optimizer_hooks(
-                model, optimizer, SimpleNamespace(linear_fp4=True)
-            ) is True
+            assert register_quant_optimizer_hooks(model, optimizer, SimpleNamespace(linear_fp4=True)) is True
         reg.assert_called_once_with(model, optimizer)
 
     def test_skips_when_not_mxfp4(self):
@@ -1065,9 +1063,10 @@ class TestRegisterQuantOptimizerHooks:
 
         model, optimizer = self._model_and_optimizer()
         with mock.patch("lumen.quantize.register_mxfp4_weight_optimizer_hooks") as reg:
-            assert register_quant_optimizer_hooks(
-                model, optimizer, SimpleNamespace(linear_fp8=True, linear_fp4=False)
-            ) is False
+            assert (
+                register_quant_optimizer_hooks(model, optimizer, SimpleNamespace(linear_fp8=True, linear_fp4=False))
+                is False
+            )
         reg.assert_not_called()
 
     def test_unwraps_fsdp1_module_before_registering(self):
@@ -1078,9 +1077,7 @@ class TestRegisterQuantOptimizerHooks:
         wrapper.module = inner
 
         with mock.patch("lumen.quantize.register_mxfp4_weight_optimizer_hooks") as reg:
-            register_quant_optimizer_hooks(
-                wrapper, optimizer, SimpleNamespace(linear_fp4=True)
-            )
+            register_quant_optimizer_hooks(wrapper, optimizer, SimpleNamespace(linear_fp4=True))
         reg.assert_called_once_with(inner, optimizer)
 
     def test_hook_clears_cache_on_step(self):
