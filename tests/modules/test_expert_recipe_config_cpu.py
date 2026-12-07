@@ -135,7 +135,11 @@ def test_replace_updates_existing_adapter_recipe():
 def test_patch_sonic_moe_writes_config_recipe():
     cfg = LumenConfig(sonic_moe=True, expert_recipe="a8w4")
     model = nn.Sequential(MoELayer())
-    with mock.patch.object(cfg, "quant_config", SimpleNamespace(is_quantized=False)):
+    # quant_config is a read-only property, so it has to be patched on the class.
+    with mock.patch.object(
+        type(cfg), "quant_config", new_callable=mock.PropertyMock
+    ) as quant_config:
+        quant_config.return_value = SimpleNamespace(is_quantized=False)
         with mock.patch.dict("os.environ", {"LUMEN_MORI_PRESYNC_PACK": "0"}, clear=False):
             cfg._patch_sonic_moe(model)
     assert model[0].experts.precision_recipe == "a8w4"
