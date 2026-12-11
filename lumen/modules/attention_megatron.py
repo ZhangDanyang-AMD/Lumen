@@ -36,7 +36,15 @@ from megatron.core.transformer.enums import AttnMaskType
 from megatron.core.transformer.module import MegatronModule
 from megatron.core.transformer.transformer_config import TransformerConfig
 from megatron.core.utils import divide
-from megatron.training import get_args
+
+def get_args():
+    # Lazy: megatron.training (full Megatron-LM) is absent in megatron-core-only
+    # RL images. Importing it at call time keeps ``import lumen.modules`` working
+    # there (the SonicMoE RL path never calls get_args).
+    from megatron.training import get_args as _get_args
+
+    return _get_args()
+
 
 from lumen.modules.parallel_linear import _use_sdma_from_args
 from lumen.ops.attention.attention import (
